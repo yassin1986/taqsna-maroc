@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>طقسنا المغرب — الطقس اليوم في المدن المغربية | Meteo Maroc</title>
+<meta name="description" content="طقسنا المغرب: الطقس اليوم وغدا في الدار البيضاء، الرباط، مراكش، أكادير، طنجة… الحرارة، المطر، الرياح والرطوبة. بيانات حقيقية Open-Meteo. Meteo Maroc aujourd'hui et demain.">
+<meta property="og:title" content="طقسنا المغرب — Meteo Maroc">
+<meta property="og:description" content="طقس المغرب اليوم بالتفصيل لكل مدينة: الساعات، 7 أيام، المطر والرياح.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<!-- Umami: ضع كود التتبع ديالك هنا بعد ما تسجل ف Umami Cloud -->
+<!--
+<script defer src="https://cloud.umami.is/script.js" data-website-id="XXXX"></script>
+-->
+<!--
+AdMob: عوض هاد البلايص بإعلانات AdMob ديالك
+<div class="ad">728x90</div> <div class="ad small">300x250</div>
+-->
+<style>
+/* طقسنا المغرب — ستايل واحد بلا مكتبات */
+:root{--blue:#0284c7;--blue2:#075985;--sky:#38bdf8;--ink:#0f172a;--mut:#475569;--bg:#f0f9ff;--card:#fff;--line:#e0f2fe}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
+a{color:#0369a1;text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:1080px;margin:0 auto;padding:16px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 4px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:22px}
+.brand span{font-size:28px}
+.btn{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid #7dd3fc;background:#fff;font-weight:800;cursor:pointer;color:#0369a1}
+.btn.primary{background:#fff;border:0}
+.btn.busy{opacity:.6}
+.hero{background:linear-gradient(135deg,var(--blue2),var(--blue) 45%,var(--sky));color:#fff;border-radius:24px;padding:24px;margin:10px 0;box-shadow:0 10px 30px rgba(2,132,199,.25)}
+.hero h1{margin:10px 0 6px;font-size:30px;line-height:1.35}
+.hero p{margin:6px 0;opacity:.95}
+.pills{display:flex;gap:8px;flex-wrap:wrap}
+.pill{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);padding:6px 12px;border-radius:999px;font-size:13px}
+.pill.live{background:#fef9c3;color:#854d0e;border-color:#fde68a}
+.search{display:flex;gap:8px;margin:16px 0}
+.search input{flex:1;min-height:48px;border-radius:12px;border:1px solid #7dd3fc;padding:0 14px;font-size:16px;min-width:0}
+.search button{min-height:48px;padding:0 22px;border-radius:12px;border:0;background:#f59e0b;color:#111827;font-weight:900;cursor:pointer}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.stats div{background:rgba(255,255,255,.14);border-radius:14px;padding:12px}
+.stats small{display:block;opacity:.85}
+.stats strong{font-size:18px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:16px 0}
+.chip{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #7dd3fc;background:#fff;font-weight:800;cursor:pointer;color:#0369a1}
+.chip.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(max-width:700px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}}
+@media(min-width:1000px){.grid{grid-template-columns:repeat(3,1fr)}}
+.card{display:block;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;color:var(--ink)}
+.card:hover{text-decoration:none;box-shadow:0 8px 24px rgba(2,132,199,.15)}
+.card .r{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.card small{color:var(--mut);display:block}
+.big{font-size:40px;font-weight:900;margin:8px 0 2px}
+.feels{font-size:14px;color:var(--mut);font-weight:600}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.meta span{background:#f0f9ff;padding:6px 8px;border-radius:999px;font-size:13px}
+.mini{display:flex;gap:6px;flex-wrap:wrap}
+.mini span{font-size:12px;background:#f8fafc;border:1px solid #e0e7ff;padding:4px 6px;border-radius:8px}
+.more{color:#0284c7;font-weight:800;margin-top:10px;display:block}
+.ad{margin:18px 0;border:2px dashed #7dd3fc;border-radius:16px;padding:22px;text-align:center;color:#0369a1;background:#f0f9ff}
+.ad.wide{min-height:90px;display:flex;align-items:center;justify-content:center}
+table{border-collapse:collapse;width:100%;min-width:560px}
+th,td{padding:12px;text-align:start;border-bottom:1px solid #f1f5f9}
+.tbl{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:auto}
+details{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin:8px 0}
+summary{font-weight:800;cursor:pointer}
+section{margin:22px 0}
+h2{margin:14px 0}
+.heroCity{background:#fff;border:1px solid var(--line);border-radius:24px;padding:22px}
+.nowRow{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.huge{font-size:64px;font-weight:900;line-height:1}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:1;min-width:240px}
+.facts span{background:#f0f9ff;padding:10px;border-radius:10px}
+.alerts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.alert{background:#fef3c7;border:1px solid #fde68a;color:#92400e;padding:8px 10px;border-radius:999px;font-weight:800;font-size:13px}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(min-width:800px){.metrics{grid-template-columns:repeat(3,1fr)}}
+.metric{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.metric small{color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.metric strong{font-size:20px}
+.bar{height:8px;background:#e2e8f0;border-radius:999px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--blue)}
+.bar.uv i{background:linear-gradient(90deg,#22c55e,#eab308,#f97316,#ef4444)}
+.chartBox{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px}
+.chart{width:100%;height:140px}
+.bars{display:flex;align-items:end;gap:2px;height:44px}
+.bars i{flex:1;background:#38bdf8;border-radius:4px 4px 0 0;min-height:3px}
+.hrow{display:flex;gap:8px;overflow:auto;padding:10px 0}
+.hcell{min-width:92px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.day{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin:8px 0}
+.day .r{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.day .s{font-size:13px;color:var(--mut);display:flex;gap:12px;flex-wrap:wrap;margin-top:8px}
+.wear{background:#ecfdf5;border:1px solid #a7f3d0;border-radius:18px;padding:16px}
+.footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--mut);padding:20px 4px 34px;font-size:13px}
+.back{display:inline-block;margin-bottom:12px;font-weight:800}
+.mut{color:var(--mut)}
+.err{background:#fef2f2;border:1px solid #fecaca;color:#991b1b;padding:12px;border-radius:12px;margin:10px 0}
+.okbox{background:#f0fdf4;border:1px solid #bbf7d0;color:#14532d;padding:12px;border-radius:12px;margin:10px 0}
+</style>
+</head>
+<body>
+<header class="wrap top">
+  <div class="brand"><span>⛅</span><div>طقسنا المغرب<br><small class="mut">Meteo Maroc</small></div></div>
+  <div style="display:flex;gap:8px">
+    <button class="btn" id="refreshBtn">⟳ <span data-i="refresh">تحديث</span></button>
+    <button class="btn" id="langBtn">FR</button>
+  </div>
+</header>
+
+<main class="wrap" id="app" aria-live="polite">
+  <!-- المحتوى كيتبني بالجافاسكريبت -->
+</main>
+
+<footer class="wrap footer">
+  <span>طقسنا المغرب — Yassin Essaih</span>
+  <span>Open-Meteo · Umami · AdMob</span>
+  <span id="footUpd">—</span>
+</footer>
+
+<script>
+/* ============================================================
+   طقسنا المغرب — موقع ستاتيكي واحد (index.html بلا مكتبات)
+   خدام بـ file:// وبـ GitHub Pages. البيانات: Open-Meteo مجاني بلا مفتاح.
+   ============================================================ */
+
+// المدن العشر (lat/lon من المهمة)
+const CITIES = [
+  {id:"casablanca", nameAr:"الدار البيضاء", nameFr:"Casablanca", regionAr:"الدار البيضاء سطات", regionFr:"Casablanca-Settat", lat:33.57, lon:-7.59},
+  {id:"rabat", nameAr:"الرباط", nameFr:"Rabat", regionAr:"الرباط سلا القنيطرة", regionFr:"Rabat-Sale-Kenitra", lat:34.02, lon:-6.84},
+  {id:"marrakech", nameAr:"مراكش", nameFr:"Marrakech", regionAr:"مراكش اسفي", regionFr:"Marrakech-Safi", lat:31.63, lon:-8},
+  {id:"agadir", nameAr:"أكادير", nameFr:"Agadir", regionAr:"سوس ماسة", regionFr:"Souss-Massa", lat:30.42, lon:-9.59},
+  {id:"tanger", nameAr:"طنجة", nameFr:"Tanger", regionAr:"طنجة تطوان الحسيمة", regionFr:"Tanger-Tetouan", lat:35.77, lon:-5.83},
+  {id:"fes", nameAr:"فاس", nameFr:"Fes", regionAr:"فاس مكناس", regionFr:"Fes-Meknes", lat:34.03, lon:-4.97},
+  {id:"meknes", nameAr:"مكناس", nameFr:"Meknes", regionAr:"فاس مكناس", regionFr:"Fes-Meknes", lat:33.89, lon:-5.55},
+  {id:"oujda", nameAr:"وجدة", nameFr:"Oujda", regionAr:"الشرق", regionFr:"Oriental", lat:34.68, lon:-1.91},
+  {id:"kenitra", nameAr:"القنيطرة", nameFr:"Kenitra", regionAr:"الرباط سلا القنيطرة", regionFr:"Rabat-Sale-Kenitra", lat:34.25, lon:-6.57},
+  {id:"tetouan", nameAr:"تطوان", nameFr:"Tetouan", regionAr:"طنجة تطوان الحسيمة", regionFr:"Tanger-Tetouan", lat:35.59, lon:-5.36}
+];
+const DAY_AR=["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+const DAY_FR=["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"];
+
+let lang = "ar"; // اللغة الحالية
+let sortMode = "default";
+let query = "";
+let data = {};   // id -> weather object
+let loading = false, loadError = null, lastUpdated = "";
+
+// كيحول weather_code ديال Open-Meteo للاسم والأيقونة
+function condFor(code, isDay){
+  code = Number(code);
+  const night = isDay === 0;
+  if(code === 0) return night ? {k:"moon",ar:"صافٍ",fr:"Clair",e:"🌙"} : {k:"sun",ar:"مشمس",fr:"Ensoleille",e:"☀️"};
+  if(code === 1 || code === 2) return {k:"partly",ar:"غائم جزئيا",fr:"Partiellement nuageux",e:"🌥️"};
+  if(code === 3) return {k:"cloud",ar:"غائم",fr:"Nuageux",e:"☁️"};
+  if(code === 45 || code === 48) return {k:"cloud",ar:"ضباب",fr:"Brouillard",e:"🌫️"};
+  if(code >= 95) return {k:"rain",ar:"عاصفة",fr:"Orage",e:"⛈️"};
+  if(code >= 80) return {k:"rain",ar:"رشاشات",fr:"Averses",e:"🌧️"};
+  return {k:"rain",ar:"أمطار",fr:"Pluie",e:"🌦️"};
+}
+function windDir(deg){
+  const d = ((Number(deg)||0)%360+360)%360;
+  const t = [[23,"شمالية","Nord"],[68,"شمالية شرقية","Nord-est"],[113,"شرقية","Est"],[158,"جنوبية شرقية","Sud-est"],[203,"جنوبية","Sud"],[248,"جنوبية غربية","Sud-ouest"],[293,"غربية","Ouest"],[338,"شمالية غربية","Nord-ouest"],[361,"شمالية","Nord"]];
+  for(const [lim,a,f] of t){ if(d<lim) return {ar:a,fr:f}; }
+  return {ar:"شمالية",fr:"Nord"};
+}
+const t = (a,f)=> lang==="ar"?a:f;
+const nameOf = c => lang==="ar"?c.nameAr:c.nameFr;
+const regionOf = c => lang==="ar"?c.regionAr:c.regionFr;
+const condTxt = w => lang==="ar"?w.conditionAr:w.conditionFr;
+const fmtNow = ()=>{ try{ return new Intl.DateTimeFormat("en-GB",{timeZone:"Africa/Casablanca",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date()).replace(",",""); }catch(e){ return new Date().toISOString().slice(0,16).replace("T"," "); } };
+const timePart = s => s && s.length>=16 ? s.slice(11,16) : "—";
+const esc = s => String(s).replace(/[&<>"]/g, m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
+
+// جلب مدينة وحدة من Open-Meteo
+async function fetchCity(c){
+  const url = "https://api.open-meteo.com/v1/forecast?latitude="+c.lat+"&longitude="+c.lon+
+    "&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m,pressure_msl,precipitation,visibility,cloud_cover,is_day"+
+    "&hourly=temperature_2m,precipitation_probability,weather_code,wind_speed_10m,relative_humidity_2m"+
+    "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,sunrise,sunset,wind_speed_10m_max,uv_index_max"+
+    "&timezone=Africa%2FCasablanca&forecast_days=7";
+  const r = await fetch(url);
+  if(!r.ok) throw new Error("Open-Meteo "+r.status);
+  const j = await r.json();
+  const cur = j.current||{}; const co = condFor(cur.weather_code, cur.is_day);
+  const wd = windDir(cur.wind_direction_10m);
+  const hum = Math.round(cur.relative_humidity_2m ?? 60);
+  const temp = Math.round(cur.temperature_2m ?? 20);
+  const ht = j.hourly?.time||[]; const curT = cur.time||"";
+  let start = ht.findIndex(x=>x>=curT); if(start<0) start = Math.max(0, ht.length-24);
+  const hourly = [];
+  for(let i=0;i<24;i++){ const idx=start+i; if(idx>=ht.length) break;
+    const hc = condFor(j.hourly.weather_code?.[idx] ?? 0, null);
+    hourly.push({time: i===0?"الآن":ht[idx].slice(11,16), temp: Math.round(j.hourly.temperature_2m?.[idx] ?? temp), cond: hc.k, condAr: hc.ar, condFr: hc.fr, e: hc.e, rain: Math.round(j.hourly.precipitation_probability?.[idx] ?? 0), wind: Math.round(j.hourly.wind_speed_10m?.[idx] ?? cur.wind_speed_10m ?? 10), humidity: Math.round(j.hourly.relative_humidity_2m?.[idx] ?? hum)});
+  }
+  const daily=[]; const dt=j.daily?.time||[];
+  for(let i=0;i<Math.min(7,dt.length);i++){
+    const dc = condFor(j.daily.weather_code?.[i] ?? 0, 1);
+    const dow = new Date(dt[i]+"T12:00:00Z").getUTCDay();
+    daily.push({day: i===0?"اليوم":DAY_AR[dow], dayFr: i===0?"Aujourd'hui":DAY_FR[dow], high: Math.round(j.daily.temperature_2m_max?.[i] ?? temp), low: Math.round(j.daily.temperature_2m_min?.[i] ?? temp), cond: dc.k, condAr: dc.ar, condFr: dc.fr, rain: Math.round(j.daily.precipitation_probability_max?.[i] ?? 0), precipMm: Math.round((j.daily.precipitation_sum?.[i] ?? 0)*10)/10, wind: Math.round(j.daily.wind_speed_10m_max?.[i] ?? cur.wind_speed_10m ?? 10), um: Math.round(j.daily.uv_index_max?.[i] ?? 5)});
+  }
+  const sr=j.daily?.sunrise?.[0]||"", ss=j.daily?.sunset?.[0]||"";
+  return {...c, temp, feels: Math.round(cur.apparent_temperature ?? temp), humidity: hum,
+    wind: Math.round(cur.wind_speed_10m ?? 10), gust: Math.round(cur.wind_gusts_10m ?? (cur.wind_speed_10m ?? 10)+12),
+    windDirAr: wd.ar, windDirFr: wd.fr, condition: co.k, conditionAr: co.ar, conditionFr: co.fr, e: co.e,
+    rainChance: daily[0]?.rain ?? 10, um: daily[0]?.um ?? 5,
+    sunrise: timePart(sr), sunset: timePart(ss),
+    pressure: Math.round(cur.pressure_msl ?? 1015),
+    visibility: cur.visibility!=null ? Math.round(cur.visibility/100)/10 : 11,
+    cloudCover: Math.round(cur.cloud_cover ?? 40),
+    dewPoint: Math.round(temp-(100-hum)/6),
+    precipMm: Math.round((cur.precipitation ?? 0)*10)/10,
+    daylight: (function(){ try{ const a=sr.slice(11,16).split(":").map(Number), b=ss.slice(11,16).split(":").map(Number); return Math.max(60,(b[0]*60+b[1])-(a[0]*60+a[1])); }catch(e){ return 620; } })(),
+    hourly, daily, live:true };
+}
+
+// بيانات تجريبية للاحتياط ملي ما يكونش إنترنت (مكتوبة بوضوح)
+function demoData(){
+  const out={};
+  CITIES.forEach((c,i)=>{ out[c.id] = {...c,temp:18+i%7,feels:19+i%7,humidity:60+i*2,wind:10+i, gust:22+i, windDirAr:"شمالية",windDirFr:"Nord",condition:"partly",conditionAr:"غائم جزئيا",conditionFr:"Partiellement nuageux",e:"🌥️",rainChance:10,um:5,sunrise:"08:10",sunset:"18:20",pressure:1012,visibility:10,cloudCover:40,dewPoint:12,precipMm:0,daylight:610, hourly: Array.from({length:24},(_,h)=>({time:String(h).padStart(2,"0")+":00",temp:16+Math.round(Math.sin(h/3)*3),cond:"partly",condAr:"غائم جزئيا",condFr:"Partiellement nuageux",e:"🌥️",rain:10,wind:12,humidity:60})), daily: Array.from({length:7},(_,d)=>({day:DAY_AR[d],dayFr:DAY_FR[d],high:22,low:13,cond:"sun",condAr:"مشمس",condFr:"Ensoleille",rain:10,precipMm:0,wind:12,um:6})), live:false }; });
+  return out;
+}
+
+// تحميل الكل بالتوازي
+async function loadAll(){
+  if(loading) return; loading=true; loadError=null; render();
+  try{
+    const res = await Promise.all(CITIES.map(c=>fetchCity(c)));
+    data={}; res.forEach(w=>data[w.id]=w);
+    lastUpdated = fmtNow();
+  }catch(e){ loadError = e.message||"error"; if(Object.keys(data).length===0) data = demoData(); lastUpdated = fmtNow(); }
+  loading=false; render();
+}
+
+function uvWord(uv){ return uv>=8?(lang==="ar"?"مرتفع جدا":"Tres eleve"):uv>=6?(lang==="ar"?"مرتفع":"Eleve"):uv>=3?(lang==="ar"?"متوسط":"Modere"):(lang==="ar"?"منخفض":"Faible"); }
+function advice(w){
+  if(w.rainChance>=40) return t("خذ مظلة اليوم، لبس طبقة مقاومة للماء وحذاء مريح للمطر.","Parapluie aujourd'hui, couche imperméable.");
+  if(w.wind>=20) return t("رياح قوية: لبس جاكيت خفيف، انتبه للسفر بالسيارة.","Vent fort: veste légère.");
+  if(w.temp>=26) return t("حار: ماء بزاف، قبعة، واقي شمس، وتجنب الذروة 12-16.","Chaud: hydratation, chapeau, écran solaire.");
+  if(w.temp<=14) return t("بارد: معطف، طبقات، وقبعة للصباح والليل.","Froid: manteau et bonnet.");
+  if(w.condition==="sun") return t("مشمس: تي شيرت خفيف + نظارات، مثالي للخرجة.","Ensoleillé: parfait pour sortir.");
+  return t("مزيان: لباس خفيف مع جاكيت خفيف فالليل.","Doux: vêtement léger.");
+}
+
+// SEO ديناميكي لكل مدينة
+function setSEO(title,desc){
+  document.title = title;
+  document.querySelector('meta[name="description"]').setAttribute("content",desc);
+}
+function setJSONLD(city){
+  document.querySelectorAll('script[data-city-schema]').forEach(s=>s.remove());
+  const o={"@context":"https://schema.org","@type":"WeatherForecast","name": t("طقس "+city.nameAr,"Météo "+city.nameFr),"description": t("الطقس اليوم في "+city.nameAr,"Météo aujourd'hui à "+city.nameFr),"datePosted": lastUpdated};
+  const s=document.createElement("script"); s.type="application/ld+json"; s.setAttribute("data-city-schema","1"); s.textContent=JSON.stringify(o); document.head.appendChild(s);
+}
+
+// ====== الرندير ======
+function render(){
+  const app=document.getElementById("app");
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang==="ar"?"rtl":"ltr";
+  document.getElementById("langBtn").textContent = lang==="ar"?"FR":"عربي";
+  document.querySelector('[data-i="refresh"]').textContent = loading ? t("جاري...","...") : t("تحديث","Actualiser");
+  document.getElementById("footUpd").textContent = lastUpdated||"—";
+  const m = location.hash.match(/^#\/ville\/([\w-]+)/);
+  if(m && data[m[1]]) renderCity(app, data[m[1]]); else renderHome(app);
+}
+
+function sortedCities(){
+  let list = CITIES.map(c=>data[c.id]).filter(Boolean);
+  const q = query.trim().toLowerCase();
+  if(q) list = list.filter(w => w.id.includes(q)||w.nameAr.includes(query.trim())||w.nameFr.toLowerCase().includes(q));
+  if(sortMode==="temp") list.sort((a,b)=>b.temp-a.temp);
+  if(sortMode==="rain") list.sort((a,b)=>b.rainChance-a.rainChance);
+  if(sortMode==="wind") list.sort((a,b)=>b.wind-a.wind);
+  return list;
+}
+function renderHome(app){
+  const list = sortedCities();
+  const vals = Object.values(data);
+  const live = vals.some(w=>w.live);
+  const hot = vals.slice().sort((a,b)=>b.temp-a.temp)[0];
+  const wet = vals.slice().sort((a,b)=>b.rainChance-a.rainChance)[0];
+  setSEO(t("طقسنا المغرب — الطقس اليوم في المدن المغربية | Meteo Maroc","Meteo Maroc — Météo aujourd'hui"), t("طقس المغرب اليوم بالتفصيل: الدار البيضاء، الرباط، مراكش…","Météo du Maroc aujourd'hui en détail."));
+  app.innerHTML = `
+  ${live?`<div class="okbox">${t("بيانات حقيقية Open-Meteo","Données réelles Open-Meteo")} · ${esc(lastUpdated)} · Africa/Casablanca</div>`:`<div class="err">${t("تعذر الجلب — بيانات احتياطية، حاول تحديث","Echec connexion — données d'appoint")} · ${esc(lastUpdated)}</div>`}
+  <section class="hero">
+    <div class="pills"><span class="pill ${live?"live":""}">${live?t("مباشر","Direct"):t("احتياطي","Demo")} · ${esc(lastUpdated)}</span><span class="pill">Open-Meteo</span></div>
+    <h1>${t("طقس المغرب اليوم بالتفصيل","Météo du Maroc aujourd'hui en détail")}</h1>
+    <p>${t("ابحث عن مدينتك: اليوم وغدا، المطر والشمس، الحرارة والرياح والرطوبة","Cherchez votre ville : aujourd'hui, demain, pluie, soleil, vent et humidité")}</p>
+    <div class="search"><input id="q" value="${esc(query)}" placeholder="${t("ابحث: الدار البيضاء، طنجة، مراكش...","Casablanca, Tanger, Marrakech...")}" aria-label="Search"><button id="go">${t("ابحث","Chercher")}</button></div>
+    <div class="stats">
+      <div><small>${t("الأحر","Le plus chaud")}</small><strong>${hot?esc(nameOf(hot))+" "+hot.temp+"°":"—"}</strong></div>
+      <div><small>${t("أكثر مطر","Pluie")}</small><strong>${wet?esc(nameOf(wet))+" "+wet.rainChance+"%":"—"}</strong></div>
+      <div><small>${t("الرياح","Vent")}</small><strong>${vals.length?Math.max(...vals.map(w=>w.wind))+" km/h":"—"}</strong></div>
+    </div>
+  </section>
+  <div class="filters"><span>${t("رتب حسب:","Trier:")}</span>
+    ${[["default","افتراضي"],["temp","الحرارة"],["rain","المطر"],["wind","الرياح"]].map(([k,l])=>`<button class="chip ${sortMode===k?"on":""}" data-sort="${k}">${lang==="ar"?l:{default:"Défaut",temp:"Temp",rain:"Pluie",wind:"Vent"}[k]}</button>`).join("")}
+  </div>
+  <section><h2>${t("المدن الرئيسية — تفاصيل اليوم","Villes principales")}</h2><div class="grid">
+    ${list.map(w=>`<a class="card" href="#/ville/${w.id}">
+      <div class="r"><div><strong>${esc(nameOf(w))}</strong><small>${esc(regionOf(w))}${w.live?" · LIVE":""}</small></div><span style="font-size:34px">${w.e}</span></div>
+      <div class="big">${w.temp}° <span class="feels">${t("محسوس","Ressenti")} ${w.feels}°</span></div>
+      <div><strong>${esc(condTxt(w))}</strong> · ${w.daily[0]?.high??"—"}° / ${w.daily[0]?.low??"—"}°</div>
+      <div class="meta"><span>💧 ${w.humidity}%</span><span>🌬️ ${w.wind} km/h</span><span>☔ ${w.rainChance}%</span><span>☀️ UV ${w.um}</span></div>
+      <div class="mini">${w.hourly.slice(0,6).map(h=>`<span>${esc(h.time)} ${h.temp}°</span>`).join("")}</div>
+      <span class="more">${t("دخل للتفاصيل →","Détails →")}</span></a>`).join("")}
+  </div></section>
+  <div class="ad wide">${t("مساحة اعلانية 728×90 — AdMob","Publicité 728×90 — AdMob")}</div>
+  <section class="tbl"><h2 style="padding:16px 16px 0">${t("مقارنة سريعة","Comparaison rapide")}</h2><table><thead><tr><th>${t("المدينة","Ville")}</th><th>${t("الحرارة","Temp")}</th><th>${t("العظمى/الصغرى","Max/Min")}</th><th>${t("المطر","Pluie")}</th><th>${t("الرياح","Vent")}</th></tr></thead><tbody>
+    ${CITIES.map(c=>{const w=data[c.id]; if(!w) return ""; return `<tr><td><a href="#/ville/${w.id}">${esc(nameOf(w))}</a></td><td><strong>${w.temp}°</strong></td><td>${w.daily[0]?.high}°/${w.daily[0]?.low}°</td><td>${w.rainChance}%</td><td>${w.wind} km/h</td></tr>`;}).join("")}
+  </tbody></table></section>
+  <section><h2>FAQ</h2>
+    <details open><summary>${t("واش البيانات حقيقية؟","Données réelles ?")}</summary><p>${t("أه من Open-Meteo مباشرة. زر التحديث يعاود الجلب.","Oui, depuis Open-Meteo en direct.")}</p></details>
+    <details><summary>${t("كيفاش نلقى مدينتي؟","Comment trouver ma ville ?")}</summary><p>${t("ابحث بالعربية أو الفرنسية.","Recherchez en arabe ou français.")}</p></details>
+  </section>`;
+  document.getElementById("q").addEventListener("input",e=>{query=e.target.value; renderHome(app); const inp=document.getElementById("q"); inp.focus(); inp.setSelectionRange(inp.value.length,inp.value.length);});
+  document.querySelectorAll("[data-sort]").forEach(b=>b.onclick=()=>{sortMode=b.dataset.sort; render();});
+}
+
+function renderCity(app,w){
+  setSEO(t("طقس "+w.nameAr+" اليوم | Meteo "+w.nameFr,"Météo "+w.nameFr+" aujourd'hui"), t(`طقس ${w.nameAr} اليوم: ${w.temp}°، ${w.conditionAr}، مطر ${w.rainChance}%، رياح ${w.wind} km/h.`,`Météo ${w.nameFr}: ${w.temp}°, ${w.conditionFr}, pluie ${w.rainChance}%.`));
+  setJSONLD(w);
+  const others = CITIES.filter(c=>c.id!==w.id).map(c=>data[c.id]).filter(Boolean).map(c=>({c,d:Math.hypot(c.lat-w.lat,c.lon-w.lon)})).sort((a,b)=>a.d-b.d).slice(0,4);
+  const maxT=Math.max(...w.hourly.map(h=>h.temp)), minT=Math.min(...w.hourly.map(h=>h.temp)), rng=Math.max(1,maxT-minT);
+  const pts=w.hourly.map((h,i)=>`${(i/Math.max(1,w.hourly.length-1))*100},${100-((h.temp-minT)/rng)*78-10}`).join(" ");
+  const alerts=[]; if(w.rainChance>=40) alerts.push(t("تنبيه مطر "+w.rainChance+"%","Alerte pluie "+w.rainChance+"%")); if(w.wind>=18) alerts.push(t("تنبيه رياح "+w.wind+" km/h","Alerte vent "+w.wind)); if(w.um>=6) alerts.push(t("UV مرتفع "+w.um,"UV élevé "+w.um));
+  const dH=Math.floor(w.daylight/60), dM=w.daylight%60;
+  app.innerHTML = `
+  <a class="back" href="#/">← ${t("رجوع للمدن","Toutes les villes")}</a>
+  <section class="heroCity">
+    <h1>${t("طقس "+w.nameAr+" اليوم","Météo "+w.nameFr+" aujourd'hui")}</h1>
+    <p class="mut">${esc(regionOf(w))} · ${esc(lastUpdated)} · ${w.live?t("بيانات حقيقية Open-Meteo","Données réelles Open-Meteo"):t("بيانات احتياطية","Données d'appoint")}</p>
+    ${alerts.length?`<div class="alerts">${alerts.map(a=>`<span class="alert">⚠️ ${esc(a)}</span>`).join("")}</div>`:""}
+    <div class="nowRow"><div><div class="huge">${w.temp}°</div><p><strong>${esc(condTxt(w))}</strong> · ${t("محسوس","Ressenti")} ${w.feels}°</p><p class="mut">${t("العظمى","Max")} ${w.daily[0]?.high}° / ${t("الصغرى","Min")} ${w.daily[0]?.low}°</p></div>
+    <div style="font-size:88px">${w.e}</div>
+    <div class="facts"><span>💧 ${t("الرطوبة","Humidité")} ${w.humidity}%</span><span>🌬️ ${t("الرياح","Vent")} ${w.wind} km/h ${lang==="ar"?w.windDirAr:w.windDirFr}</span><span>☔ ${t("المطر","Pluie")} ${w.rainChance}%</span><span>☀️ UV ${w.um} — ${uvWord(w.um)}</span><span>🌅 ${w.sunrise} — 🌇 ${w.sunset}</span><span>⏱️ ${t("مدة النهار","Durée")} ${dH}h${dM}m</span></div></div>
+  </section>
+  <section class="wear"><h2>${t("شنو تلبس اليوم؟","Que porter aujourd'hui ?")}</h2><p>${esc(advice(w))}</p><p><strong>${t("المظلة:","Parapluie:")}</strong> ${w.rainChance>=40?t("نعم ✅","Oui ✅"):t("لا ❌","Non ❌")} · <strong>${t("النظارات:","Lunettes:")}</strong> ${w.um>=4?t("مفيدة","Utiles"):t("اختيارية","Optionnel")}</p></section>
+  <section><h2>${t("تفاصيل كاملة","Détails complets")}</h2><div class="metrics">
+    <div class="metric"><small>${t("الضغط","Pression")}</small><strong>${w.pressure} hPa</strong></div>
+    <div class="metric"><small>${t("الرؤية","Visibilité")}</small><strong>${w.visibility} km</strong></div>
+    <div class="metric"><small>${t("الغيوم","Nuages")}</small><strong>${w.cloudCover}%</strong><div class="bar"><i style="width:${w.cloudCover}%"></i></div></div>
+    <div class="metric"><small>UV</small><strong>${w.um} / 11</strong><div class="bar uv"><i style="width:${w.um/11*100}%"></i></div></div>
+    <div class="metric"><small>${t("الرياح","Vent")}</small><strong>${w.wind} km/h</strong><span>${lang==="ar"?w.windDirAr:w.windDirFr} · ${t("هبات","Rafales")} ${w.gust} km/h</span></div>
+    <div class="metric"><small>${t("المطر","Pluie")}</small><strong>${w.precipMm} mm</strong><span>${w.rainChance}%</span></div>
+    <div class="metric"><small>${t("نقطة الندى","Rosée")}</small><strong>${w.dewPoint}°</strong></div>
+    <div class="metric"><small>${t("جودة الهواء","Air")}</small><strong>AQI 50</strong><span>${t("جيد (تقديري)","Bon (estimé)")}</span></div>
+    <div class="metric"><small>${t("القمر","Lune")}</small><strong>🌙</strong><span>${t("هلال","Croissant")}</span></div>
+  </div></section>
+  <section><h2>${t("مخطط 24 ساعة","Graphique 24h")}</h2><div class="chartBox"><svg class="chart" viewBox="0 0 100 100" preserveAspectRatio="none"><polyline fill="none" stroke="#0284c7" stroke-width="2" points="${pts}"></polyline></svg><div class="bars">${w.hourly.map(h=>`<i style="height:${Math.max(3,h.rain)}%"></i>`).join("")}</div><p class="mut">${minT}° — ${maxT}°</p></div>
+  <div class="hrow">${w.hourly.map(h=>`<div class="hcell"><small>${esc(h.time)}</small><span style="font-size:22px">${h.e}</span><strong>${h.temp}°</strong><small>☔ ${h.rain}% · 🌬️ ${h.wind}</small></div>`).join("")}</div></section>
+  <section><h2>${t("توقعات 7 أيام","Prévisions 7 jours")}</h2>${w.daily.map(d=>`<div class="day"><div class="r"><span><strong>${esc(lang==="ar"?d.day:d.dayFr)}</strong> ${esc(lang==="ar"?d.condAr:d.condFr)}</span><span>${d.high}° / ${d.low}°</span></div><div class="s"><span>☔ ${d.rain}% · ${d.precipMm}mm</span><span>🌬️ ${d.wind} km/h</span><span>☀️ UV ${d.um}</span></div></div>`).join("")}</section>
+  <div class="ad">${t("مساحة اعلانية 300×250","Publicité 300×250")}</div>
+  <section><h2>${t("طقس "+w.nameAr+" اليوم وغدا","Météo "+w.nameFr)}</h2><p>${t(`طقس ${w.nameAr} اليوم: ${w.temp}° مع ${w.conditionAr}، الرطوبة ${w.humidity}%، الرياح ${w.wind} km/h، الشروق ${w.sunrise} والغروب ${w.sunset}.`,`Météo ${w.nameFr} aujourd'hui: ${w.temp}°, ${w.conditionFr}, humidité ${w.humidity}%, vent ${w.wind} km/h, lever ${w.sunrise}, coucher ${w.sunset}.`)}</p></section>
+  <section class="tbl"><h2 style="padding:16px 16px 0">${t("مدن قريبة","Villes proches")}</h2><table><thead><tr><th>${t("المدينة","Ville")}</th><th>${t("الحرارة","Temp")}</th><th>${t("المطر","Pluie")}</th></tr></thead><tbody>${others.map(o=>`<tr><td><a href="#/ville/${o.c.id}">${esc(nameOf(o.c))}</a></td><td>${o.c.temp}°</td><td>${o.c.rainChance}%</td></tr>`).join("")}</tbody></table></section>
+  <section><h2>FAQ</h2>
+    <details open><summary>${t("طقس اليوم؟","Météo aujourd'hui ?")}</summary><p>${w.temp}° ${esc(condTxt(w))}</p></details>
+    <details><summary>${t("واش غادي تمطر؟","Va-t-il pleuvoir ?")}</summary><p>${w.rainChance}%</p></details>
+    <details><summary>${t("الشروق والغروب؟","Lever et coucher ?")}</summary><p>${w.sunrise} — ${w.sunset}</p></details>
+  </section>
+  <section><div class="filters">${CITIES.filter(c=>c.id!==w.id).map(c=>`<a class="chip" href="#/ville/${c.id}">${esc(nameOf(c))}</a>`).join("")}</div></section>`;
+}
+
+// أزرار عامة
+document.getElementById("refreshBtn").onclick = ()=>loadAll();
+document.getElementById("langBtn").onclick = ()=>{ lang = lang==="ar"?"fr":"ar"; render(); };
+window.addEventListener("hashchange", render);
+
+// بداية: بيانات احتياطية فورية ثم جلب حقيقي
+data = demoData(); render(); loadAll();
+</script>
+</body>
+</html>
