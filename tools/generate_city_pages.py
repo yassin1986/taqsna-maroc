@@ -56,6 +56,8 @@ table{width:100%;border-collapse:collapse}th,td{padding:9px;text-align:start;bor
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pill{background:#f0f9ff;padding:10px;border-radius:12px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}.chip{background:#fff;border:1px solid #7dd3fc;padding:7px 13px;border-radius:999px;font-weight:800}
 small{color:#475569}
+.ad-banner-160x300{width:160px;height:300px;margin:18px auto;display:flex;align-items:center;justify-content:center;border:2px dashed #7dd3fc;border-radius:12px;background:#f0f9ff;color:#0369a1;padding:0;text-align:center;box-sizing:border-box;overflow:hidden}
+.ad-banner-wrap{display:flex;justify-content:center}
 """
 
 def city_html(cid,name_ar,name_fr,region_ar,region_fr,lat,lon,data,cities):
@@ -132,6 +134,7 @@ def city_html(cid,name_ar,name_fr,region_ar,region_fr,lat,lon,data,cities):
 </tbody></table>
 <p><small>توقعات الطقس المغرب 10 أيام: <a href="{BASE}/">طقسنا المغرب</a></small></p>
 </section>
+<section class="card"><div class="ad-banner-wrap"><div class="ad-banner-160x300" data-ad-placement="32639355"><!-- ADSTERRA BANNER 160x300 PLACEMENT 32639355: paste Get Ad Code here -->مساحة اعلانية 160×300 — Adsterra / Publicité 160×300 — Adsterra</div></div></section>
 <section class="card">
 <h2>مدن قريبة · Villes proches</h2>
 <div class="chips">{others}</div>
