@@ -13,6 +13,8 @@
 <meta property="og:url" content="https://yassin1986.github.io/taqsna-maroc/">
 <meta name="robots" content="index,follow">
 
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <meta name="twitter:card" content="summary">
 <!-- Umami: ضع كود التتبع ديالك هنا بعد ما تسجل ف Umami Cloud -->
 <!--
@@ -71,6 +73,18 @@ a:hover{text-decoration:underline}
 .ad.wide{min-height:90px;display:flex;align-items:center;justify-content:center}
 .ad-banner-160x300{width:160px;height:300px;margin:18px auto;display:flex;align-items:center;justify-content:center;border:2px dashed #7dd3fc;border-radius:12px;background:#f0f9ff;color:#0369a1;padding:0;text-align:center;box-sizing:content-box;overflow:visible}
 .ad-banner-wrap{display:flex;justify-content:center}
+.wx-map-section{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px}
+.wx-map{height:420px;border-radius:12px;overflow:hidden;direction:ltr;background:#e0f2fe;z-index:0}
+@media(max-width:700px){.wx-map{height:320px}}
+.wx-map-controls{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.wx-map-controls label{display:flex;gap:8px;align-items:center;font-weight:800;cursor:pointer;background:#f0f9ff;padding:8px 12px;border-radius:999px}
+.wx-map-controls input{width:18px;height:18px}
+.wx-map-legend{color:var(--mut);font-size:13px}
+.wx-radar-swatch{display:inline-block;width:14px;height:14px;border-radius:4px;background:linear-gradient(90deg,#22c55e,#eab308,#ef4444);vertical-align:-2px}
+.wx-fallback{padding:20px;text-align:center;color:var(--mut)}
+.wx-pin{background:transparent;border:0;font-size:22px;line-height:1}
+.wx-map-note{margin:10px 0 0;font-size:13px}
+.leaflet-container{font:inherit}
 table{border-collapse:collapse;width:100%;min-width:560px}
 th,td{padding:12px;text-align:start;border-bottom:1px solid #f1f5f9}
 .tbl{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:auto}
@@ -408,6 +422,72 @@ function injectAdsterraBanner(id){
   el.appendChild(s1);
   el.appendChild(s2);
 }
+
+function buildWxMap(el){
+  el.innerHTML = "";
+  var toggle = document.getElementById("wx-radar-toggle");
+  if (typeof L === "undefined") {
+    el.innerHTML = "<p class=\"wx-fallback\">" + (lang==="ar" ? "تعذر تحميل الخريطة (Leaflet) — تأكد من الاتصال." : "Carte indisponible (Leaflet) — vérifiez la connexion.") + "</p>";
+    return;
+  }
+  var map = L.map(el, {scrollWheelZoom:false, tap:true}).setView([31.8,-5.8], 6);
+  try { map.fitBounds([[27.4,-10.4],[36.0,-0.6]], {padding:[8,8]}); } catch(e){}
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom:19, attribution:"© OpenStreetMap"}).addTo(map);
+  map.on("click", function(){ map.scrollWheelZoom.enable(); });
+  CITIES.forEach(function(c){
+    var name = lang==="ar" ? c.nameAr : c.nameFr;
+    var w = data && data[c.id];
+    var extra = w ? ("<br>" + w.temp + "° · " + esc(condTxt(w))) : "";
+    var icon = L.divIcon({className:"wx-pin", html:"📍", iconSize:[24,24], iconAnchor:[12,22]});
+    L.marker([c.lat, c.lon], {icon:icon}).addTo(map)
+      .bindTooltip(name, {direction:"top", offset:[0,-20]})
+      .bindPopup("<a href=\"ville/" + c.id + "/\"><strong>" + esc(name) + "</strong></a>" + extra + "<br><a href=\"ville/" + c.id + "/\">" + (lang==="ar" ? "دخل للتفاصيل ←" : "Détails →") + "</a>");
+  });
+  var radarLayer = null;
+  function applyRadar(){
+    if (!radarLayer) return;
+    var on = toggle ? toggle.checked : true;
+    if (on) { if (!map.hasLayer(radarLayer)) radarLayer.addTo(map); }
+    else { if (map.hasLayer(radarLayer)) map.removeLayer(radarLayer); }
+  }
+  if (toggle) toggle.addEventListener("change", applyRadar);
+  fetch("https://api.rainviewer.com/public/weather-maps.json")
+    .then(function(r){ return r.json(); })
+    .then(function(j){
+      var past = j && j.radar && j.radar.past;
+      if (!past || !past.length) return;
+      var latest = past[past.length-1];
+      var host = j.host || "https://tilecache.rainviewer.com";
+      var url = host + latest.path + "/256/{z}/{x}/{y}/2/1_1.png";
+      radarLayer = L.tileLayer(url, {opacity:0.7, zIndex:500});
+      applyRadar();
+      var note = document.querySelector(".wx-map-note");
+      if (note && latest.time && !note.textContent.includes("آخر رادار") && !note.textContent.includes("Dernier radar")) {
+        try {
+          var d = new Date(latest.time * 1000);
+          note.textContent += " · " + (lang==="ar" ? "آخر رادار: " : "Dernier radar : ") + d.toISOString().slice(0,16).replace("T"," ");
+        } catch(e){}
+      }
+    })
+    .catch(function(){
+      var note = document.querySelector(".wx-map-note");
+      if (note) note.textContent += (lang==="ar" ? " · الرادار غير متاح دابا" : " · radar indisponible");
+    });
+}
+function initWxMap(){
+  var el = document.getElementById("wx-map");
+  if (!el || el._wxInit) return;
+  el._wxInit = true;
+  var started = false;
+  function start(){ if (started) return; started = true; buildWxMap(el); }
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){ if (en.isIntersecting) { start(); io.disconnect(); } });
+    }, {rootMargin:"200px"});
+    io.observe(el);
+    setTimeout(start, 5000);
+  } else { start(); }
+}
 function renderHome(app){
   const list = sortedCities();
   const vals = Object.values(data);
@@ -454,6 +534,16 @@ function renderHome(app){
       <div class="mini">${w.hourly.slice(0,6).map(h=>`<span>${esc(h.time)} ${h.temp}°</span>`).join("")}</div>
       <span class="more">${t("دخل للتفاصيل →","Détails →")}</span></a>`).join("")}
   </div></section>
+    <section id="map" class="wx-map-section" aria-label="Weather map">
+    <h2>${t("خريطة طقس المغرب — المطر والرادار","Carte météo du Maroc — pluie et radar")}</h2>
+    <p class="mut">${t("دوس على مدينة فالخريطة باش تفتح صفحتها. طبقة الرادار كتوريك المطر دابا.","Touchez une ville sur la carte pour ouvrir sa page. Le radar montre la pluie actuelle.")}</p>
+    <div class="wx-map-controls">
+      <label><input type="checkbox" id="wx-radar-toggle" checked> ${t("طبقة الرادار (المطر)","Couche radar (pluie)")}</label>
+      <span class="wx-map-legend">📍 ${t("مدينة","Ville")} · <span class="wx-radar-swatch"></span> ${t("مطر","Pluie")}</span>
+    </div>
+    <div id="wx-map" class="wx-map" role="application" aria-label="Map"><p class="wx-fallback">${t("جاري تحميل الخريطة... إذا ما بانش، تأكد من الاتصال بالإنترنت.","Chargement de la carte... Si elle ne s'affiche pas, vérifiez votre connexion.")}</p></div>
+    <p class="mut wx-map-note">${t("خريطة المطر والرادار — بيانات RainViewer / Radar pluie — RainViewer. الخريطة الأساسية © OpenStreetMap.","Carte pluie et radar — RainViewer. Fond de carte © OpenStreetMap.")}</p>
+  </section>
   <div class="ad-banner-wrap"><div class="ad-banner-160x300" id="adsterra-banner-home" data-ad-placement="32639355" aria-label="Adsterra"></div></div>
   <section><h2>${t("أخبار اليوم — تتجدد تلقائيا كل يوم + فيديوهات رائجة","Actu du jour — se régénère chaque jour + vidéos")}</h2><p class="mut">${t("الأخبار النصية مولدة تلقائيا كل يوم من بيانات Open-Meteo الحقيقية. الفيديوهات فيديوهات رائجة من يوتيوب/قنوات رسمية.","Actus générées automatiquement chaque jour depuis Open-Meteo. Vidéos populaires de YouTube.")}</p>
     <div class="newsGrid">
@@ -474,6 +564,7 @@ function renderHome(app){
   document.getElementById("q").addEventListener("input",e=>{query=e.target.value; renderHome(app); const inp=document.getElementById("q"); inp.focus(); inp.setSelectionRange(inp.value.length,inp.value.length);});
   document.querySelectorAll("[data-sort]").forEach(b=>b.onclick=()=>{sortMode=b.dataset.sort; render();});
   injectAdsterraBanner("adsterra-banner-home");
+  initWxMap();
 }
 
 function renderCity(app,w){
