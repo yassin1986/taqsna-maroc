@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>طقسنا المغرب — الطقس اليوم في المدن المغربية | Meteo Maroc</title>
-<meta name="description" content="طقسنا المغرب: الطقس اليوم وغدا في الدار البيضاء، الرباط، مراكش، أكادير، طنجة… الحرارة، المطر، الرياح والرطوبة. بيانات حقيقية Open-Meteo. Meteo Maroc aujourd'hui et demain.">
+<meta name="description" content="طقسنا المغرب: الطقس اليوم وغدا وأخبار الطقس بالفيديو في الدار البيضاء، الرباط، مراكش، أكادير، طنجة… الحرارة، المطر، الرياح والرطوبة. بيانات حقيقية Open-Meteo. Meteo Maroc aujourd'hui, actu et vidéo.">
 <meta property="og:title" content="طقسنا المغرب — Meteo Maroc">
 <meta property="og:description" content="طقس المغرب اليوم بالتفصيل لكل مدينة: الساعات، 7 أيام، المطر والرياح.">
 <meta property="og:type" content="website">
@@ -106,6 +106,21 @@ h2{margin:14px 0}
 .mut{color:var(--mut)}
 .err{background:#fef2f2;border:1px solid #fecaca;color:#991b1b;padding:12px;border-radius:12px;margin:10px 0}
 .okbox{background:#f0fdf4;border:1px solid #bbf7d0;color:#14532d;padding:12px;border-radius:12px;margin:10px 0}
+.newsGrid{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:800px){.newsGrid{grid-template-columns:repeat(3,1fr)}}
+.newsCard{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.newsCard article{padding:14px}
+.newsCard h3{margin:6px 0;font-size:16px;line-height:1.5}
+.newsCard p{margin:8px 0;color:var(--mut);font-size:14px}
+.thumb{position:relative;display:block;background:#0f172a}
+.thumb img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
+.play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:44px;background:rgba(15,23,42,.22)}
+.badge{display:inline-block;background:#fef3c7;color:#92400e;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:800}
+.srcLink{color:#0369a1;font-weight:800;font-size:13px}
+.newsList{display:grid;gap:8px;margin-top:14px}
+.newsItem{background:#f0f9ff;border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.newsItem h4{margin:4px 0}
+.newsItem p{margin:6px 0;color:var(--mut);font-size:14px}
 </style>
 </head>
 <body>
@@ -145,6 +160,18 @@ const CITIES = [
   {id:"oujda", nameAr:"وجدة", nameFr:"Oujda", regionAr:"الشرق", regionFr:"Oriental", lat:34.68, lon:-1.91},
   {id:"kenitra", nameAr:"القنيطرة", nameFr:"Kenitra", regionAr:"الرباط سلا القنيطرة", regionFr:"Rabat-Sale-Kenitra", lat:34.25, lon:-6.57},
   {id:"tetouan", nameAr:"تطوان", nameFr:"Tetouan", regionAr:"طنجة تطوان الحسيمة", regionFr:"Tanger-Tetouan", lat:35.59, lon:-5.36}
+];
+
+// أخبار الطقس + فيديوهات منتاشرة (روابط ويوتيوب، المصدر مذكور)
+const NEWS = [
+  {vid:"Z_I5-rt2bVU", date:"02/12/2026", src:"YouTube", tAr:"حالة الطقس بالمغرب: توقعات وأمطار وثلوج على هاته المناطق", tFr:"Météo Maroc : prévisions, pluie et neige", dAr:"فيديو منتاشر كيلخص توقعات الأحوال الجوية: أمطار غزيرة وثلوج متوقعة على مرتفعات الشمال والأطلس. تابع التحديثات اليومية في الصفحات ديال المدن.", dFr:"Vidéo circulante sur les prévisions au Maroc : pluie et neige attendues sur le Nord et l'Atlas."},
+  {vid:"qFuuDXsPEok", date:"02/12/2026", src:"YouTube", tAr:"ردو البال المغاربة — نشرة إنذارية برتقالية: أمطار قوية 25-30 ملم", tFr:"Alerte orange : fortes pluies 25-30 mm", dAr:"نشرة فيديو تشرح مناطق الأمطار القوية وتوجهات الرياح لهاد العطلة. خذ حذرك في السفر ليلا.", dFr:"Vidéo d'alerte orange sur les fortes pluies et les zones concernées."},
+  {vid:"ZNPpAqSB3yk", date:"02/12/2026", src:"DGM / TV", tAr:"نقطة على حالة الطقس في المغرب مع محمد بنعبو", tFr:"Le point sur la situation météorologique au Maroc", dAr:"مداخلة رسمية كتشرح الاستقرار الجوي الحالي وتراجع درجات الحرارة مع صقيع محتمل صباحا.", dFr:"Intervention officielle expliquant le temps stable et la baisse des températures."}
+];
+const WIRE = [
+  {src:"Le Matin — 02/12/2026", url:"https://lematin.ma/regions/meteo-le-maroc-sous-un-temps-stable-baisse-des-temperatures-ce-weekend/378776", tAr:"طقس مستقر وانخفاض الحرارة هاد الويكاند", tFr:"Temps stable, baisse des températures ce week-end", dAr:"المغرب تحت تأثير منخفض الضغط الجوي الآزوري: طقس مستقر، ليالي باردة و خطر صقيع في المرتفعات والهضاب، و رياح معتدلة في طنجة. الحرارة بين 7° و12° في الأطلس والريف، وبين 28° و33° في الجنوب.", dFr:"Temps stable sous l'anticyclone des Açores, nuits froides et risque de gelées sur les reliefs, vent modéré à Tanger."},
+  {src:"Medias24 — 03/12/2026", url:"https://medias24.com/2026/12/02/meteo-maroc-jour-1797968/", tAr:"الخميس 3 ديسمبر: هبات رياح قوية في الشمال والجنوب", tFr:"Jeudi 3 décembre : rafales de vent au Nord et au Sud", dAr:"العيدية: بارد مع صقيع محلي، سحب ضبابية صباحا، ورياح قوية في طنجة والجنوب الأقصى. -1° في إفران صباحا، و31° في الداخلة نهارا.", dFr:"Froid avec gelée locale, rafales modérées à fortes à Tanger et au Sud. -1°C à Ifrane, 31°C à Dakhla."},
+  {src:"ChoufTV — 02/12/2026", url:"https://chouftv.net/press/796697.html", tAr:"طقس اليوم الأربعاء: بارد مصحوب بالصقيع فوق المرتفعات", tFr:"Temps froid avec gelée sur les reliefs", dAr:"المديرية العامة للأرصاد: سحب منخفضة وضباب خفيف على الساحل المتوسطي والأطلسي، ورياح نشطة في طنجة. الدنيا بين 0° و6° في الأطلس والريف.", dFr:"Nuages bas et brouillard sur les côtes, vent modéré à Tanger."}
 ];
 const DAY_AR=["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
 const DAY_FR=["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"];
@@ -315,7 +342,15 @@ function renderHome(app){
       <div class="mini">${w.hourly.slice(0,6).map(h=>`<span>${esc(h.time)} ${h.temp}°</span>`).join("")}</div>
       <span class="more">${t("دخل للتفاصيل →","Détails →")}</span></a>`).join("")}
   </div></section>
-  <div class="ad wide">${t("مساحة اعلانية 728×90 — AdMob","Publicité 728×90 — AdMob")}</div>
+  <section><h2>${t("أخبار الطقس في المغرب — بالفيديو","Actualités météo du Maroc — en vidéo")}</h2><p class="mut">${t("آخر أخبار الطقس وفيديوهات منتاشرة، مرتبطة بمدن الموقع. الفيديوهات من يوتيوب/قنوات رسمية.","Dernières actus météo et vidéos circulantes, liées aux villes.")}</p>
+    <div class="newsGrid">
+      ${NEWS.map(n=>`<div class="newsCard"><a class="thumb" href="https://www.youtube.com/watch?v=${n.vid}" target="_blank" rel="noopener" aria-label="${esc(lang==="ar"?n.tAr:n.tFr)}"><img loading="lazy" src="https://i.ytimg.com/vi/${n.vid}/maxresdefault.jpg" alt="${esc(lang==="ar"?n.tAr:n.tFr)}" onerror="this.src='https://i.ytimg.com/vi/${n.vid}/hqdefault.jpg'"><span class="play">▶</span></a><article><span class="badge">🎥 ${esc(n.date)} · ${esc(n.src)}</span><h3>${esc(lang==="ar"?n.tAr:n.tFr)}</h3><p>${esc(lang==="ar"?n.dAr:n.dFr)}</p><a class="srcLink" href="https://www.youtube.com/watch?v=${n.vid}" target="_blank" rel="noopener">${t("شاهد الفيديو","Regarder la vidéo")} ↗</a></article></div>`).join("")}
+    </div>
+    <div class="newsList">
+      ${WIRE.map(w=>`<div class="newsItem"><span class="badge">📰 ${esc(w.src)}</span><h4>${esc(lang==="ar"?w.tAr:w.tFr)}</h4><p>${esc(lang==="ar"?w.dAr:w.dFr)}</p><a class="srcLink" href="${w.url}" target="_blank" rel="noopener">${t("المصدر الكامل","Source complète")} ↗</a></div>`).join("")}
+    </div>
+  </section>
+    <div class="ad wide">${t("مساحة اعلانية 728×90 — AdMob","Publicité 728×90 — AdMob")}</div>
   <section class="tbl"><h2 style="padding:16px 16px 0">${t("مقارنة سريعة","Comparaison rapide")}</h2><table><thead><tr><th>${t("المدينة","Ville")}</th><th>${t("الحرارة","Temp")}</th><th>${t("العظمى/الصغرى","Max/Min")}</th><th>${t("المطر","Pluie")}</th><th>${t("الرياح","Vent")}</th></tr></thead><tbody>
     ${CITIES.map(c=>{const w=data[c.id]; if(!w) return ""; return `<tr><td><a href="#/ville/${w.id}">${esc(nameOf(w))}</a></td><td><strong>${w.temp}°</strong></td><td>${w.daily[0]?.high}°/${w.daily[0]?.low}°</td><td>${w.rainChance}%</td><td>${w.wind} km/h</td></tr>`;}).join("")}
   </tbody></table></section>
