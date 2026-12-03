@@ -176,6 +176,40 @@ const WIRE = [
 const DAY_AR=["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
 const DAY_FR=["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"];
 
+
+// أخبار تتجدد تلقائيا كل يوم من بيانات Open-Meteo الحقيقية (بدون تدخل يدوي)
+function autoNews(){
+  const vals = Object.values(data);
+  if(!vals.length) return WIRE;
+  const hot = vals.slice().sort((a,b)=>b.temp-a.temp)[0];
+  const cold = vals.slice().sort((a,b)=>a.temp-b.temp)[0];
+  const wet = vals.slice().sort((a,b)=>b.rainChance-a.rainChance)[0];
+  const windy = vals.slice().sort((a,b)=>b.wind-a.wind)[0];
+  const today = (lastUpdated||fmtNow()).slice(0,10);
+  const mk = (city, tAr, tFr, dAr, dFr) => ({src: "Open-Meteo — "+today, url: "#/ville/"+city.id, id: city.id, tAr, tFr, dAr, dFr});
+  return [
+    mk(hot,
+      (hot.live?"":"[تجريبي] ")+"الأحر اليوم: "+hot.nameAr+" بـ "+hot.temp+"° — "+hot.conditionAr,
+      (hot.live?"":"[démo] ")+"Le plus chaud: "+hot.nameFr+" "+hot.temp+"° — "+hot.conditionFr,
+      "أعلى حرارة مسجلة اليوم في المغرب. المحسوسة: "+hot.feels+"°، الرطوبة "+hot.humidity+"%، الرياح "+hot.wind+" km/h من "+hot.windDirAr+".",
+      "Température la plus élevée aujourd'hui. Ressenti: "+hot.feels+"°, humidité "+hot.humidity+"%, vent "+hot.wind+" km/h "+hot.windDirFr+"."),
+    mk(wet,
+      "المطر اليوم: "+wet.nameAr+" بنسبة "+wet.rainChance+"%",
+      "Pluie aujourd'hui: "+wet.nameFr+" "+wet.rainChance+"%",
+      "أعلى احتمال أمطار بين المدن اليوم ("+wet.precipMm+" مم حاليا). "+ (wet.rainChance>=40?"خذ مظلة ولبس طبقة مقاومة للماء.":"أمطار خفيفة محتملة، تابع التحديث."),
+      "Probabilité de pluie la plus élevée ("+wet.precipMm+" mm). "+(wet.rainChance>=40?"Prendre un parapluie.":"Pluie légère possible.")),
+    mk(cold,
+      "الأبرد اليوم: "+cold.nameAr+" بـ "+cold.temp+"° — خطر صقيع ليلي",
+      "Le plus froid: "+cold.nameFr+" "+cold.temp+"° — risque de gelée",
+      "أدنى حرارة بين المدن. الصغرى المتوقعة "+(cold.daily[0]?.low??cold.temp)+"°، الشروق "+cold.sunrise+" والغروب "+cold.sunset+". لبس معطف للصباح والليل.",
+      "Température la plus basse. Min "+(cold.daily[0]?.low??cold.temp)+"°, lever "+cold.sunrise+", coucher "+cold.sunset+"."),
+    mk(windy,
+      "الرياح: "+windy.nameAr+" "+windy.wind+" km/h ("+windy.windDirAr+")",
+      "Vent: "+windy.nameFr+" "+windy.wind+" km/h ("+windy.windDirFr+")",
+      "أقوى رياح اليوم، الهبات "+windy.gust+" km/h. انتبه في السفر وبجانب البحر، وخصوصا في الشمال والجنوب.",
+      "Vent le plus fort aujourd'hui, rafales "+windy.gust+" km/h. Prudence en voyage.")
+  ];
+}
 let lang = "ar"; // اللغة الحالية
 let sortMode = "default";
 let query = "";
@@ -342,12 +376,12 @@ function renderHome(app){
       <div class="mini">${w.hourly.slice(0,6).map(h=>`<span>${esc(h.time)} ${h.temp}°</span>`).join("")}</div>
       <span class="more">${t("دخل للتفاصيل →","Détails →")}</span></a>`).join("")}
   </div></section>
-  <section><h2>${t("أخبار الطقس في المغرب — بالفيديو","Actualités météo du Maroc — en vidéo")}</h2><p class="mut">${t("آخر أخبار الطقس وفيديوهات منتاشرة، مرتبطة بمدن الموقع. الفيديوهات من يوتيوب/قنوات رسمية.","Dernières actus météo et vidéos circulantes, liées aux villes.")}</p>
+  <section><h2>${t("أخبار اليوم — تتجدد تلقائيا كل يوم + فيديوهات رائجة","Actu du jour — se régénère chaque jour + vidéos")}</h2><p class="mut">${t("الأخبار النصية مولدة تلقائيا كل يوم من بيانات Open-Meteo الحقيقية. الفيديوهات فيديوهات رائجة من يوتيوب/قنوات رسمية.","Actus générées automatiquement chaque jour depuis Open-Meteo. Vidéos populaires de YouTube.")}</p>
     <div class="newsGrid">
       ${NEWS.map(n=>`<div class="newsCard"><a class="thumb" href="https://www.youtube.com/watch?v=${n.vid}" target="_blank" rel="noopener" aria-label="${esc(lang==="ar"?n.tAr:n.tFr)}"><img loading="lazy" src="https://i.ytimg.com/vi/${n.vid}/maxresdefault.jpg" alt="${esc(lang==="ar"?n.tAr:n.tFr)}" onerror="this.src='https://i.ytimg.com/vi/${n.vid}/hqdefault.jpg'"><span class="play">▶</span></a><article><span class="badge">🎥 ${esc(n.date)} · ${esc(n.src)}</span><h3>${esc(lang==="ar"?n.tAr:n.tFr)}</h3><p>${esc(lang==="ar"?n.dAr:n.dFr)}</p><a class="srcLink" href="https://www.youtube.com/watch?v=${n.vid}" target="_blank" rel="noopener">${t("شاهد الفيديو","Regarder la vidéo")} ↗</a></article></div>`).join("")}
     </div>
     <div class="newsList">
-      ${WIRE.map(w=>`<div class="newsItem"><span class="badge">📰 ${esc(w.src)}</span><h4>${esc(lang==="ar"?w.tAr:w.tFr)}</h4><p>${esc(lang==="ar"?w.dAr:w.dFr)}</p><a class="srcLink" href="${w.url}" target="_blank" rel="noopener">${t("المصدر الكامل","Source complète")} ↗</a></div>`).join("")}
+      ${autoNews().map(w=>`<div class="newsItem"><span class="badge">📰 ${esc(w.src)}</span><h4>${esc(lang==="ar"?w.tAr:w.tFr)}</h4><p>${esc(lang==="ar"?w.dAr:w.dFr)}</p><a class="srcLink" href="${w.url}">${t("تفاصيل المدينة","Détails de la ville")} ↗</a></div>`).join("")}
     </div>
   </section>
     <div class="ad wide">${t("مساحة اعلانية 728×90 — AdMob","Publicité 728×90 — AdMob")}</div>
