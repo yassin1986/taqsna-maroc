@@ -69,7 +69,7 @@ a:hover{text-decoration:underline}
 .more{color:#0284c7;font-weight:800;margin-top:10px;display:block}
 .ad{margin:18px 0;border:2px dashed #7dd3fc;border-radius:16px;padding:22px;text-align:center;color:#0369a1;background:#f0f9ff}
 .ad.wide{min-height:90px;display:flex;align-items:center;justify-content:center}
-.ad-banner-160x300{width:160px;height:300px;margin:18px auto;display:flex;align-items:center;justify-content:center;border:2px dashed #7dd3fc;border-radius:12px;background:#f0f9ff;color:#0369a1;padding:0;text-align:center;box-sizing:border-box;overflow:hidden}
+.ad-banner-160x300{width:160px;height:300px;margin:18px auto;display:flex;align-items:center;justify-content:center;border:2px dashed #7dd3fc;border-radius:12px;background:#f0f9ff;color:#0369a1;padding:0;text-align:center;box-sizing:content-box;overflow:visible}
 .ad-banner-wrap{display:flex;justify-content:center}
 table{border-collapse:collapse;width:100%;min-width:560px}
 th,td{padding:12px;text-align:start;border-bottom:1px solid #f1f5f9}
@@ -396,6 +396,18 @@ function sortedCities(){
   if(sortMode==="wind") list.sort((a,b)=>b.wind-a.wind);
   return list;
 }
+function injectAdsterraBanner(id){
+  const el=document.getElementById(id);
+  if(!el || el.dataset.loaded) return;
+  el.dataset.loaded="1";
+  const s1=document.createElement("script");
+  s1.textContent="atOptions = { 'key':'83269516cc1dd11cd384e08c23397f25','format':'iframe','height':300,'width':160,'params':{} };";
+  const s2=document.createElement("script");
+  s2.setAttribute("data-cfasync","false");
+  s2.src="https://bicea.org/22/83269516cc1dd11cd384e08c23397f25";
+  el.appendChild(s1);
+  el.appendChild(s2);
+}
 function renderHome(app){
   const list = sortedCities();
   const vals = Object.values(data);
@@ -442,7 +454,7 @@ function renderHome(app){
       <div class="mini">${w.hourly.slice(0,6).map(h=>`<span>${esc(h.time)} ${h.temp}°</span>`).join("")}</div>
       <span class="more">${t("دخل للتفاصيل →","Détails →")}</span></a>`).join("")}
   </div></section>
-  <div class="ad-banner-wrap"><div class="ad-banner-160x300" data-ad-placement="32639355"><!-- ADSTERRA BANNER 160x300 PLACEMENT 32639355: paste Get Ad Code here -->${t("مساحة اعلانية 160×300 — Adsterra","Publicité 160×300 — Adsterra")}</div></div>
+  <div class="ad-banner-wrap"><div class="ad-banner-160x300" id="adsterra-banner-home" data-ad-placement="32639355" aria-label="Adsterra"></div></div>
   <section><h2>${t("أخبار اليوم — تتجدد تلقائيا كل يوم + فيديوهات رائجة","Actu du jour — se régénère chaque jour + vidéos")}</h2><p class="mut">${t("الأخبار النصية مولدة تلقائيا كل يوم من بيانات Open-Meteo الحقيقية. الفيديوهات فيديوهات رائجة من يوتيوب/قنوات رسمية.","Actus générées automatiquement chaque jour depuis Open-Meteo. Vidéos populaires de YouTube.")}</p>
     <div class="newsGrid">
       ${NEWS.map(n=>`<div class="newsCard"><a class="thumb" href="https://www.youtube.com/watch?v=${n.vid}" target="_blank" rel="noopener" aria-label="${esc(lang==="ar"?n.tAr:n.tFr)}"><img loading="lazy" src="https://i.ytimg.com/vi/${n.vid}/maxresdefault.jpg" alt="${esc(lang==="ar"?n.tAr:n.tFr)}" onerror="this.src='https://i.ytimg.com/vi/${n.vid}/hqdefault.jpg'"><span class="play">▶</span></a><article><span class="badge">🎥 ${esc(n.date)} · ${esc(n.src)}</span><h3>${esc(lang==="ar"?n.tAr:n.tFr)}</h3><p>${esc(lang==="ar"?n.dAr:n.dFr)}</p><a class="srcLink" href="https://www.youtube.com/watch?v=${n.vid}" target="_blank" rel="noopener">${t("شاهد الفيديو","Regarder la vidéo")} ↗</a></article></div>`).join("")}
@@ -461,6 +473,7 @@ function renderHome(app){
   </section>`;
   document.getElementById("q").addEventListener("input",e=>{query=e.target.value; renderHome(app); const inp=document.getElementById("q"); inp.focus(); inp.setSelectionRange(inp.value.length,inp.value.length);});
   document.querySelectorAll("[data-sort]").forEach(b=>b.onclick=()=>{sortMode=b.dataset.sort; render();});
+  injectAdsterraBanner("adsterra-banner-home");
 }
 
 function renderCity(app,w){
@@ -496,7 +509,7 @@ function renderCity(app,w){
   <section><h2>${t("مخطط 24 ساعة","Graphique 24h")}</h2><div class="chartBox"><svg class="chart" viewBox="0 0 100 100" preserveAspectRatio="none"><polyline fill="none" stroke="#0284c7" stroke-width="2" points="${pts}"></polyline></svg><div class="bars">${w.hourly.map(h=>`<i style="height:${Math.max(3,h.rain)}%"></i>`).join("")}</div><p class="mut">${minT}° — ${maxT}°</p></div>
   <div class="hrow">${w.hourly.map(h=>`<div class="hcell"><small>${esc(h.time)}</small><span style="font-size:22px">${h.e}</span><strong>${h.temp}°</strong><small>☔ ${h.rain}% · 🌬️ ${h.wind}</small></div>`).join("")}</div></section>
   <section><h2>${t("توقعات 7 أيام","Prévisions 7 jours")}</h2>${w.daily.map(d=>`<div class="day"><div class="r"><span><strong>${esc(lang==="ar"?d.day:d.dayFr)}</strong> ${esc(lang==="ar"?d.condAr:d.condFr)}</span><span>${d.high}° / ${d.low}°</span></div><div class="s"><span>☔ ${d.rain}% · ${d.precipMm}mm</span><span>🌬️ ${d.wind} km/h</span><span>☀️ UV ${d.um}</span></div></div>`).join("")}</section>
-  <div class="ad-banner-wrap"><div class="ad-banner-160x300" data-ad-placement="32639355"><!-- ADSTERRA BANNER 160x300 PLACEMENT 32639355: paste Get Ad Code here -->${t("مساحة اعلانية 160×300 — Adsterra","Publicité 160×300 — Adsterra")}</div></div>
+  <div class="ad-banner-wrap"><div class="ad-banner-160x300" id="adsterra-banner-city" data-ad-placement="32639355" aria-label="Adsterra"></div></div>
   <section><h2>${t("طقس "+w.nameAr+" اليوم وغدا","Météo "+w.nameFr)}</h2><p>${t(`طقس ${w.nameAr} اليوم: ${w.temp}° مع ${w.conditionAr}، الرطوبة ${w.humidity}%، الرياح ${w.wind} km/h، الشروق ${w.sunrise} والغروب ${w.sunset}.`,`Météo ${w.nameFr} aujourd'hui: ${w.temp}°, ${w.conditionFr}, humidité ${w.humidity}%, vent ${w.wind} km/h, lever ${w.sunrise}, coucher ${w.sunset}.`)}</p></section>
   <section class="tbl"><h2 style="padding:16px 16px 0">${t("مدن قريبة","Villes proches")}</h2><table><thead><tr><th>${t("المدينة","Ville")}</th><th>${t("الحرارة","Temp")}</th><th>${t("المطر","Pluie")}</th></tr></thead><tbody>${others.map(o=>`<tr><td><a href="ville/${o.c.id}">${esc(nameOf(o.c))}</a></td><td>${o.c.temp}°</td><td>${o.c.rainChance}%</td></tr>`).join("")}</tbody></table></section>
   <section><h2>FAQ</h2>
@@ -505,6 +518,7 @@ function renderCity(app,w){
     <details><summary>${t("الشروق والغروب؟","Lever et coucher ?")}</summary><p>${w.sunrise} — ${w.sunset}</p></details>
   </section>
   <section><div class="filters">${CITIES.filter(c=>c.id!==w.id).map(c=>`<a class="chip" href="ville/${c.id}">${esc(nameOf(c))}</a>`).join("")}</div></section>`;
+  injectAdsterraBanner("adsterra-banner-city");
 }
 
 // أزرار عامة
