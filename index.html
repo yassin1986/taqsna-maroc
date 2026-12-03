@@ -432,7 +432,7 @@ function renderHome(app){
     ${[["default","افتراضي"],["temp","الحرارة"],["rain","المطر"],["wind","الرياح"]].map(([k,l])=>`<button class="chip ${sortMode===k?"on":""}" data-sort="${k}">${lang==="ar"?l:{default:"Défaut",temp:"Temp",rain:"Pluie",wind:"Vent"}[k]}</button>`).join("")}
   </div>
   <section><h2>${t("المدن الرئيسية — تفاصيل اليوم","Villes principales")}</h2><div class="grid">
-    ${list.map(w=>`<a class="card" href="#/ville/${w.id}">
+    ${list.map(w=>`<a class="card" href="ville/${w.id}">
       <div class="r"><div><strong>${esc(nameOf(w))}</strong><small>${esc(regionOf(w))}${w.live?" · LIVE":""}</small></div><span style="font-size:34px">${w.e}</span></div>
       <div class="big">${w.temp}° <span class="feels">${t("محسوس","Ressenti")} ${w.feels}°</span></div>
       <div><strong>${esc(condTxt(w))}</strong> · ${w.daily[0]?.high??"—"}° / ${w.daily[0]?.low??"—"}°</div>
@@ -450,7 +450,7 @@ function renderHome(app){
   </section>
     <div class="ad wide">${t("مساحة اعلانية 728×90 — AdMob","Publicité 728×90 — AdMob")}</div>
   <section class="tbl"><h2 style="padding:16px 16px 0">${t("مقارنة سريعة","Comparaison rapide")}</h2><table><thead><tr><th>${t("المدينة","Ville")}</th><th>${t("الحرارة","Temp")}</th><th>${t("العظمى/الصغرى","Max/Min")}</th><th>${t("المطر","Pluie")}</th><th>${t("الرياح","Vent")}</th></tr></thead><tbody>
-    ${CITIES.map(c=>{const w=data[c.id]; if(!w) return ""; return `<tr><td><a href="#/ville/${w.id}">${esc(nameOf(w))}</a></td><td><strong>${w.temp}°</strong></td><td>${w.daily[0]?.high}°/${w.daily[0]?.low}°</td><td>${w.rainChance}%</td><td>${w.wind} km/h</td></tr>`;}).join("")}
+    ${CITIES.map(c=>{const w=data[c.id]; if(!w) return ""; return `<tr><td><a href="ville/${w.id}">${esc(nameOf(w))}</a></td><td><strong>${w.temp}°</strong></td><td>${w.daily[0]?.high}°/${w.daily[0]?.low}°</td><td>${w.rainChance}%</td><td>${w.wind} km/h</td></tr>`;}).join("")}
   </tbody></table></section>
   <section><h2>FAQ</h2>
     <details open><summary>${t("واش البيانات حقيقية؟","Données réelles ?")}</summary><p>${t("أه من Open-Meteo مباشرة. زر التحديث يعاود الجلب.","Oui, depuis Open-Meteo en direct.")}</p></details>
@@ -495,13 +495,13 @@ function renderCity(app,w){
   <section><h2>${t("توقعات 7 أيام","Prévisions 7 jours")}</h2>${w.daily.map(d=>`<div class="day"><div class="r"><span><strong>${esc(lang==="ar"?d.day:d.dayFr)}</strong> ${esc(lang==="ar"?d.condAr:d.condFr)}</span><span>${d.high}° / ${d.low}°</span></div><div class="s"><span>☔ ${d.rain}% · ${d.precipMm}mm</span><span>🌬️ ${d.wind} km/h</span><span>☀️ UV ${d.um}</span></div></div>`).join("")}</section>
   <div class="ad">${t("مساحة اعلانية 300×250","Publicité 300×250")}</div>
   <section><h2>${t("طقس "+w.nameAr+" اليوم وغدا","Météo "+w.nameFr)}</h2><p>${t(`طقس ${w.nameAr} اليوم: ${w.temp}° مع ${w.conditionAr}، الرطوبة ${w.humidity}%، الرياح ${w.wind} km/h، الشروق ${w.sunrise} والغروب ${w.sunset}.`,`Météo ${w.nameFr} aujourd'hui: ${w.temp}°, ${w.conditionFr}, humidité ${w.humidity}%, vent ${w.wind} km/h, lever ${w.sunrise}, coucher ${w.sunset}.`)}</p></section>
-  <section class="tbl"><h2 style="padding:16px 16px 0">${t("مدن قريبة","Villes proches")}</h2><table><thead><tr><th>${t("المدينة","Ville")}</th><th>${t("الحرارة","Temp")}</th><th>${t("المطر","Pluie")}</th></tr></thead><tbody>${others.map(o=>`<tr><td><a href="#/ville/${o.c.id}">${esc(nameOf(o.c))}</a></td><td>${o.c.temp}°</td><td>${o.c.rainChance}%</td></tr>`).join("")}</tbody></table></section>
+  <section class="tbl"><h2 style="padding:16px 16px 0">${t("مدن قريبة","Villes proches")}</h2><table><thead><tr><th>${t("المدينة","Ville")}</th><th>${t("الحرارة","Temp")}</th><th>${t("المطر","Pluie")}</th></tr></thead><tbody>${others.map(o=>`<tr><td><a href="ville/${o.c.id}">${esc(nameOf(o.c))}</a></td><td>${o.c.temp}°</td><td>${o.c.rainChance}%</td></tr>`).join("")}</tbody></table></section>
   <section><h2>FAQ</h2>
     <details open><summary>${t("طقس اليوم؟","Météo aujourd'hui ?")}</summary><p>${w.temp}° ${esc(condTxt(w))}</p></details>
     <details><summary>${t("واش غادي تمطر؟","Va-t-il pleuvoir ?")}</summary><p>${w.rainChance}%</p></details>
     <details><summary>${t("الشروق والغروب؟","Lever et coucher ?")}</summary><p>${w.sunrise} — ${w.sunset}</p></details>
   </section>
-  <section><div class="filters">${CITIES.filter(c=>c.id!==w.id).map(c=>`<a class="chip" href="#/ville/${c.id}">${esc(nameOf(c))}</a>`).join("")}</div></section>`;
+  <section><div class="filters">${CITIES.filter(c=>c.id!==w.id).map(c=>`<a class="chip" href="ville/${c.id}">${esc(nameOf(c))}</a>`).join("")}</div></section>`;
 }
 
 // أزرار عامة

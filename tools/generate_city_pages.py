@@ -1,0 +1,163 @@
+#!/usr/bin/env python3
+"""Generate static, indexable city pages for taqsna-maroc.
+Each city gets ville/<id>/index.html with crawlable HTML (no JS needed),
+canonical URL, AR+FR SEO meta, today's summary + 7-day forecast from
+Open-Meteo (fetched at generation time), and links to other cities.
+Run: python3 tools/generate_city_pages.py
+"""
+import json, urllib.request, urllib.parse
+from pathlib import Path
+from datetime import datetime, timezone
+
+BASE = "https://yassin1986.github.io/taqsna-maroc"
+ROOT = Path(__file__).resolve().parents[1]
+
+CITIES = [
+  ("casablanca","الدار البيضاء","Casablanca","الدار البيضاء سطات","Casablanca-Settat",33.57,-7.59),
+  ("rabat","الرباط","Rabat","الرباط سلا القنيطرة","Rabat-Sale-Kenitra",34.02,-6.84),
+  ("marrakech","مراكش","Marrakech","مراكش اسفي","Marrakech-Safi",31.63,-8.0),
+  ("agadir","أكادير","Agadir","سوس ماسة","Souss-Massa",30.42,-9.59),
+  ("tanger","طنجة","Tanger","طنجة تطوان الحسيمة","Tanger-Tetouan",35.77,-5.83),
+  ("fes","فاس","Fes","فاس مكناس","Fes-Meknes",34.03,-4.97),
+  ("meknes","مكناس","Meknes","فاس مكناس","Fes-Meknes",33.89,-5.55),
+  ("oujda","وجدة","Oujda","الشرق","Oriental",34.68,-1.91),
+  ("kenitra","القنيطرة","Kenitra","الرباط سلا القنيطرة","Rabat-Sale-Kenitra",34.25,-6.57),
+  ("tetouan","تطوان","Tetouan","طنجة تطوان الحسيمة","Tanger-Tetouan",35.59,-5.36),
+]
+
+DAY_AR=["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"]
+DAY_FR=["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"]
+
+def cond(code):
+    m={0:("صافي","Dégagé"),1:("غائم جزئيا","Partiellement nuageux"),2:("غائم جزئيا","Partiellement nuageux"),3:("غائم","Nuageux"),45:("ضباب","Brouillard"),48:("ضباب","Brouillard"),51:("رشة خفيفة","Bruine"),53:("رشة خفيفة","Bruine"),61:("مطر","Pluie"),63:("مطر","Pluie"),65:("مطر غزير","Pluie forte"),71:("ثلج","Neige"),80:("زخات مطرية","Averses"),95:("عاصفة","Orage")}
+    return m.get(code,("غائم جزئيا","Partiellement nuageux"))
+
+def fetch(lat,lon):
+    q=urllib.parse.urlencode({
+        "latitude":lat,"longitude":lon,
+        "current":"temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m,pressure_msl,precipitation,visibility,cloud_cover,is_day",
+        "daily":"weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,sunrise,sunset,wind_speed_10m_max,uv_index_max",
+        "hourly":"temperature_2m,precipitation_probability,weather_code,wind_speed_10m,relative_humidity_2m",
+        "timezone":"Africa/Casablanca","forecast_days":10})
+    req=urllib.request.Request(f"https://api.open-meteo.com/v1/forecast?{q}",headers={"User-Agent":"taqsna-generator/1.0"})
+    with urllib.request.urlopen(req,timeout=20) as r:
+        return json.load(r)
+
+def esc(s): return str(s).replace("&","&amp;").replace("<","&lt;").replace(">","&gt;").replace('"',"&quot;")
+
+STYLE="""
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Tahoma,Arial,sans-serif;background:#f0f9ff;color:#0f172a;line-height:1.7}
+a{color:#0369a1}.wrap{max-width:860px;margin:0 auto;padding:16px}
+.top{display:flex;justify-content:space-between;align-items:center;padding:12px 2px}.brand{font-weight:900;font-size:20px}
+.hero{background:linear-gradient(135deg,#075985,#0284c7 55%,#38bdf8);color:#fff;border-radius:20px;padding:22px;margin:8px 0}
+.h1{font-size:28px;margin:6px 0}.card{background:#fff;border:1px solid #e0f2fe;border-radius:16px;padding:16px;margin:14px 0}
+table{width:100%;border-collapse:collapse}th,td{padding:9px;text-align:start;border-bottom:1px solid #f1f5f9}
+.alert{background:#fef3c7;border:1px solid #fde68a;padding:8px 12px;border-radius:999px;font-weight:800;display:inline-block;margin:4px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pill{background:#f0f9ff;padding:10px;border-radius:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{background:#fff;border:1px solid #7dd3fc;padding:7px 13px;border-radius:999px;font-weight:800}
+small{color:#475569}
+"""
+
+def city_html(cid,name_ar,name_fr,region_ar,region_fr,lat,lon,data,cities):
+    cur=data.get("current") or {}
+    daily=data.get("daily") or {}
+    ctemp=round(cur.get("temperature_2m",0))
+    feels=round(cur.get("apparent_temperature",ctemp))
+    hum=cur.get("relative_humidity_2m",60)
+    wind=cur.get("wind_speed_10m",0)
+    gust=cur.get("wind_gusts_10m",0)
+    precip=cur.get("precipitation",0)
+    code=cur.get("weather_code",1)
+    cond_ar,cond_fr=cond(code)
+    day_high=daily.get("temperature_2m_max",[0])[0] if daily.get("temperature_2m_max") else ctemp
+    day_low=daily.get("temperature_2m_min",[0])[0] if daily.get("temperature_2m_min") else ctemp
+    sunrise=(daily.get("sunrise") or ["—"])[0][11:16] if daily.get("sunrise") else "—"
+    sunset=(daily.get("sunset") or ["—"])[0][11:16] if daily.get("sunset") else "—"
+    rain_p=daily.get("precipitation_probability_max",[0])[0] if daily.get("precipitation_probability_max") else 0
+    alerts=[]
+    if (hum or 0)>=85 or code in (45,48):
+        alerts.append("تنبيه ضباب: رطوبة مرتفعة — خذ حذرك في الطريق مبكرا / Alerte brouillard : humidité élevée")
+    if (gust or wind or 0)>=30:
+        alerts.append("تنبيه رياح: هبات تصل إلى {} كم/س — انتبه قرب البحر والطرق / Alerte vent : rafales jusqu'à {} km/h".format(int(gust or 0),int(gust or 0)))
+    alert_html="".join(f'<span class="alert">{esc(a)}</span>' for a in alerts)
+    # 7-day rows
+    rows=[]
+    times=daily.get("time",[])[:7]; highs=daily.get("temperature_2m_max",[])[:7]; lows=daily.get("temperature_2m_min",[])[:7]
+    codes=daily.get("weather_code",[])[:7]; rain=daily.get("precipitation_probability_max",[])[:7]
+    for i in range(min(7,len(times))):
+        dt=datetime.strptime(times[i],"%Y-%m-%d")
+        wd=dt.weekday()  # Mon=0
+        fr_idx=(wd+1)%7
+        ca,cf=cond(codes[i] if i<len(codes) else 1)
+        rows.append(f"<tr><td>{esc(DAY_AR[fr_idx])} · {esc(DAY_FR[fr_idx])} {times[i]}</td><td>{ca} / {cf}</td><td>{round(highs[i])}° / {round(lows[i])}°</td><td>{rain[i] if i<len(rain) and rain[i] is not None else '—'}%</td></tr>")
+    daily_html="\n".join(rows) if rows else "<tr><td>—</td></tr>"
+    others=", ".join(f'<a class="chip" href="../{c[0]}/">{esc(c[1])}</a>' for c in cities if c[0]!=cid)
+    today=(cur.get("time") or "")[:10]
+    canonical=f"{BASE}/ville/{cid}/"
+    title=f"طقس {name_ar} اليوم | Météo {name_fr} aujourd'hui — طقسنا المغرب"
+    desc=(f"طقس {name_ar} اليوم: {ctemp}° ({cond_ar})، العظمى {round(day_high)}° والصغرى {round(day_low)}°. "
+          f"أحوال الطقس في {name_ar} وتوقعات الطقس المغرب 10 أيام. "
+          f"Météo {name_fr} aujourd'hui : {ctemp}° ({cond_fr}), max {round(day_high)}° min {round(day_low)}°. Temps {name_fr}, prévisions 10 jours. Open-Meteo.")
+    return f"""<!doctype html><html lang="ar" dir="rtl"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{esc(title)}</title>
+<meta name="description" content="{esc(desc)}">
+<link rel="canonical" href="{canonical}">
+<meta property="og:title" content="{esc(title)}">
+<meta property="og:description" content="{esc(desc)}">
+<meta property="og:type" content="article"><meta property="og:url" content="{canonical}">
+<meta name="robots" content="index,follow">
+<style>{STYLE}</style></head><body><div class="wrap">
+<header class="top"><span class="brand">⛅ طقسنا المغرب</span><a href="{BASE}/">← الرئيسية</a></header>
+<section class="hero">
+<h1 class="h1">طقس {esc(name_ar)} اليوم</h1>
+<p><strong>Météo {esc(name_fr)} aujourd'hui :</strong> {ctemp}° — {esc(cond_ar)} / {esc(cond_fr)}</p>
+<p>العظمى {round(day_high)}° · الصغرى {round(day_low)}° · {today}</p>
+<div>{alert_html}</div>
+</section>
+<section class="card">
+<h2>تفاصيل اليوم · Détails du jour</h2>
+<div class="grid">
+<div class="pill">الحرارة الآن<br><strong>{ctemp}°</strong> (محسوسة {feels}°)</div>
+<div class="pill">الرطوبة والرياح<br><strong>{round(hum)}%</strong> · {round(wind)} km/h (هبات {round(gust)} km/h)</div>
+<div class="pill">المطر<br><strong>{rain_p}%</strong> · {precip} مم</div>
+<div class="pill">الشروق والغروب<br><strong>{sunrise}</strong> → <strong>{sunset}</strong></div>
+</div>
+<p><small>بيانات Open-Meteo مولّدة في {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')} — هذه صفحة ثابتة قابلة للفهرسة، لآخر لحظة تابع النسخة الحية: <a href="{BASE}/#/ville/{cid}">طقس {esc(name_ar)} الحي</a></small></p>
+</section>
+<section class="card">
+<h2>توقعات 7 أيام في {esc(name_ar)} · Prévisions 7 jours — {esc(name_fr)}</h2>
+<table><thead><tr><th>اليوم · Jour</th><th>السماء · Ciel</th><th>العظمى / الصغرى</th><th>المطر</th></tr></thead><tbody>
+{daily_html}
+</tbody></table>
+<p><small>توقعات الطقس المغرب 10 أيام: <a href="{BASE}/">طقسنا المغرب</a></small></p>
+</section>
+<section class="card">
+<h2>مدن قريبة · Villes proches</h2>
+<div class="chips">{others}</div>
+</section>
+<footer><small>طقسنا المغرب — Taqsna Maroc · Yassin Essaih · Open-Meteo · <a href="{BASE}/">Meteo Maroc</a></small></footer>
+</div></body></html>
+"""
+
+def main():
+    out_sitemap=["<?xml version=\"1.0\" encoding=\"UTF-8\"?>",'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+        f'  <url><loc>{BASE}/</loc><changefreq>hourly</changefreq><priority>1.0</priority></url>']
+    created=[]
+    for c in CITIES:
+        cid,name_ar,name_fr,region_ar,region_fr,lat,lon=c
+        print(f"fetching {cid}...")
+        data=fetch(lat,lon)
+        html=city_html(*c,data,CITIES)
+        d=ROOT/"ville"/cid
+        d.mkdir(parents=True,exist_ok=True)
+        (d/"index.html").write_text(html,encoding="utf-8")
+        created.append(f"ville/{cid}/index.html")
+        out_sitemap.append(f'  <url><loc>{BASE}/ville/{cid}/</loc><changefreq>daily</changefreq><priority>0.9</priority></url>')
+    out_sitemap.append("</urlset>")
+    (ROOT/"sitemap.xml").write_text("\n".join(out_sitemap)+"\n",encoding="utf-8")
+    print("created:",created)
+    print("sitemap updated:",len(created),"cities")
+
+if __name__=="__main__":
+    main()
