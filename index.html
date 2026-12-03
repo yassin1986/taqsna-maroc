@@ -424,13 +424,14 @@ function injectAdsterraBanner(id){
 }
 
 function buildWxMap(el){
+  el.innerHTML = "";
   var toggle = document.getElementById("wx-radar-toggle");
   if (typeof L === "undefined") {
     el.innerHTML = "<p class=\"wx-fallback\">" + (lang==="ar" ? "تعذر تحميل الخريطة (Leaflet) — تأكد من الاتصال." : "Carte indisponible (Leaflet) — vérifiez la connexion.") + "</p>";
     return;
   }
-  var map = L.map(el, {scrollWheelZoom:false, tap:true}).setView([31.8,-6], 5);
-  try { map.fitBounds([[27,-10.8],[36.2,-0.3]], {padding:[10,10]}); } catch(e){}
+  var map = L.map(el, {scrollWheelZoom:false, tap:true}).setView([31.8,-5.8], 6);
+  try { map.fitBounds([[27.4,-10.4],[36.0,-0.6]], {padding:[8,8]}); } catch(e){}
   L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom:19, attribution:"© OpenStreetMap"}).addTo(map);
   map.on("click", function(){ map.scrollWheelZoom.enable(); });
   CITIES.forEach(function(c){
