@@ -134,7 +134,7 @@ def city_html(cid,name_ar,name_fr,region_ar,region_fr,lat,lon,data,cities):
 </tbody></table>
 <p><small>توقعات الطقس المغرب 10 أيام: <a href="{BASE}/">طقسنا المغرب</a></small></p>
 </section>
-<section class="card"><div class="ad-banner-wrap"><div class="ad-banner-160x300" data-ad-placement="32639355"><script>atOptions = {'key':'83269516cc1dd11cd384e08c23397f25','format':'iframe','height':300,'width':160,'params':{}};</script><script data-cfasync="false" src="https://bicea.org/22/83269516cc1dd11cd384e08c23397f25"></script></div></div></section>
+<section class="card"><div class="ad-banner-wrap"><div class="ad-banner-160x300" data-ad-placement="32639355"><script>atOptions = {{'key':'83269516cc1dd11cd384e08c23397f25','format':'iframe','height':300,'width':160,'params':{{}}}};</script><script data-cfasync="false" src="https://bicea.org/22/83269516cc1dd11cd384e08c23397f25"></script></div></div></section>
 <section class="card">
 <h2>مدن قريبة · Villes proches</h2>
 <div class="chips">{others}</div>
