@@ -462,7 +462,7 @@ function buildWxMap(el){
       radarLayer = L.tileLayer(url, {opacity:0.7, zIndex:500});
       applyRadar();
       var note = document.querySelector(".wx-map-note");
-      if (note && latest.time) {
+      if (note && latest.time && !note.textContent.includes("آخر رادار") && !note.textContent.includes("Dernier radar")) {
         try {
           var d = new Date(latest.time * 1000);
           note.textContent += " · " + (lang==="ar" ? "آخر رادار: " : "Dernier radar : ") + d.toISOString().slice(0,16).replace("T"," ");
