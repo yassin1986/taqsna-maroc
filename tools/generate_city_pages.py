@@ -8,6 +8,8 @@ Run: python3 tools/generate_city_pages.py
 import json, urllib.request, urllib.parse
 from pathlib import Path
 from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
+LOCAL_TZ=ZoneInfo("Africa/Casablanca")
 
 BASE = "https://yassin1986.github.io/taqsna-maroc"
 ROOT = Path(__file__).resolve().parents[1]
@@ -31,6 +33,28 @@ DAY_FR=["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"]
 def cond(code):
     m={0:("صافي","Dégagé"),1:("غائم جزئيا","Partiellement nuageux"),2:("غائم جزئيا","Partiellement nuageux"),3:("غائم","Nuageux"),45:("ضباب","Brouillard"),48:("ضباب","Brouillard"),51:("رشة خفيفة","Bruine"),53:("رشة خفيفة","Bruine"),61:("مطر","Pluie"),63:("مطر","Pluie"),65:("مطر غزير","Pluie forte"),71:("ثلج","Neige"),80:("زخات مطرية","Averses"),95:("عاصفة","Orage")}
     return m.get(code,("غائم جزئيا","Partiellement nuageux"))
+
+
+CITY_INTRO = {
+  "casablanca": {
+    "ar": "الدار البيضاء مدينة ساحلية على الأطلسي، والطقس فيها متقلّب بين رطوبة البحر ورياح المحيط: صباح ضبابي غالبا، والنهار كيتنقّى تدريجيا. الهواء الرطب كيأثر على الحرارة المحسوسة فالليل والصباح، وهادشي علاش الصفحة كتوريك الرطوبة والهبات مع الحرارة.",
+    "fr": "Casablanca, ville côtière sur l\u2019Atlantique, alterne humidité marine et vent : brouillard le matin, éclaircies en journée. L\u2019humidité influence la température ressentie la nuit et le matin."
+  }
+}
+
+def city_intro(cid, name_ar, name_fr, region_ar, region_fr, ctemp, cond_ar, day_high, day_low):
+    t = CITY_INTRO.get(cid)
+    if t:
+        return t["ar"] + " " + t["fr"]
+    return f"أحوال {name_ar} اليوم ({region_ar}) تتغير بسرعة: {ctemp}° — {cond_ar}، العظمى {round(day_high)}° والصغرى {round(day_low)}°. تابع التفاصيل والتوقعات 7 أيام أدناه. Météo {name_fr} aujourd\u2019hui : {ctemp}°, max {round(day_high)}° min {round(day_low)}°."
+
+def city_faq(cid, name_ar, name_fr, ctemp, cond_ar, cond_fr, rain_p, day_high, day_low, wind, hum, today):
+    return f"""<section class="card">
+<h2>أسئلة شائعة · FAQ — {esc(name_ar)}</h2>
+<p><strong>واش الطقس ف{name_ar} دابا دقيق؟</strong><br>هاد الصفحة مولّدة من بيانات Open-Meteo بتاريخ {esc(today)}: الحرارة الآن {ctemp}° ({esc(cond_ar)} / {esc(cond_fr)})، الرطوبة {round(hum)}% والرياح {round(wind)} km/h. لآخر لحظة، تابع النسخة الحية من الرئيسية.</p>
+<p><strong>شنو العظمى والصغرى اليوم؟ / Quelle est la max/min aujourd\u2019hui ?</strong><br>العظمى {round(day_high)}° والصغرى {round(day_low)}° بتاريخ {esc(today)}. التوقعات 7 أيام فالجدول أعلاه كتوريك كل نهار بالتفصيل.</p>
+<p><strong>واش غادي يطيح المطر؟ / Va-t-il pleuvoir ?</strong><br>احتمال المطر اليوم {rain_p}% حسب Open-Meteo. إلا كان احتمال مرتفع، خد معاك مظلة فالنهار والسفر.</p>
+</section>"""
 
 def fetch(lat,lon):
     q=urllib.parse.urlencode({
@@ -125,8 +149,14 @@ def city_html(cid,name_ar,name_fr,region_ar,region_fr,lat,lon,data,cities):
 <div class="pill">المطر<br><strong>{rain_p}%</strong> · {precip} مم</div>
 <div class="pill">الشروق والغروب<br><strong>{sunrise}</strong> → <strong>{sunset}</strong></div>
 </div>
-<p><small>بيانات Open-Meteo مولّدة في {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')} — هذه صفحة ثابتة قابلة للفهرسة، لآخر لحظة تابع النسخة الحية: <a href="{BASE}/#/ville/{cid}">طقس {esc(name_ar)} الحي</a></small></p>
+<p><small>بيانات Open-Meteo مولّدة في {datetime.now(LOCAL_TZ).strftime('%Y-%m-%d %H:%M Africa/Casablanca')} — هذه صفحة ثابتة قابلة للفهرسة، لآخر لحظة تابع النسخة الحية: <a href="{BASE}/#/ville/{cid}">طقس {esc(name_ar)} الحي</a></small></p>
 </section>
+<section class="card">
+<h2>شنو خاص بـ{esc(name_ar)}؟ · À propos de {esc(name_fr)}</h2>
+<p>{esc(city_intro(cid, name_ar, name_fr, region_ar, region_fr, ctemp, cond_ar, day_high, day_low))}</p>
+<p><small>المنطقة: {esc(region_ar)} · Région : {esc(region_fr)} — بيانات Open-Meteo، توقت Africa/Casablanca.</small></p>
+</section>
+{city_faq(cid, name_ar, name_fr, ctemp, cond_ar, cond_fr, rain_p, day_high, day_low, wind, hum, today)}
 <section class="card">
 <h2>توقعات 7 أيام في {esc(name_ar)} · Prévisions 7 jours — {esc(name_fr)}</h2>
 <table><thead><tr><th>اليوم · Jour</th><th>السماء · Ciel</th><th>العظمى / الصغرى</th><th>المطر</th></tr></thead><tbody>
@@ -157,7 +187,8 @@ def main():
         d.mkdir(parents=True,exist_ok=True)
         (d/"index.html").write_text(html,encoding="utf-8")
         created.append(f"ville/{cid}/index.html")
-        out_sitemap.append(f'  <url><loc>{BASE}/ville/{cid}/</loc><changefreq>daily</changefreq><priority>0.9</priority></url>')
+        today_str=(data.get('current') or {}).get('time','')[:10]
+        out_sitemap.append(f'  <url><loc>{BASE}/ville/{cid}/</loc><lastmod>{today_str}</lastmod><changefreq>daily</changefreq><priority>0.9</priority></url>')
     out_sitemap.append("</urlset>")
     (ROOT/"sitemap.xml").write_text("\n".join(out_sitemap)+"\n",encoding="utf-8")
     print("created:",created)
