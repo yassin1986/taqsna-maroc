@@ -5,7 +5,7 @@ canonical URL, AR+FR SEO meta, today's summary + 7-day forecast from
 Open-Meteo (fetched at generation time), and links to other cities.
 Run: python3 tools/generate_city_pages.py
 """
-import json, urllib.request, urllib.parse
+import json, sys, urllib.request, urllib.parse
 from pathlib import Path
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
@@ -51,9 +51,9 @@ def city_intro(cid, name_ar, name_fr, region_ar, region_fr, ctemp, cond_ar, day_
 def city_faq(cid, name_ar, name_fr, ctemp, cond_ar, cond_fr, rain_p, day_high, day_low, wind, hum, today):
     return f"""<section class="card">
 <h2>أسئلة شائعة · FAQ — {esc(name_ar)}</h2>
-<p><strong>واش الطقس ف{name_ar} دابا دقيق؟</strong><br>هاد الصفحة مولّدة من بيانات Open-Meteo بتاريخ {esc(today)}: الحرارة الآن {ctemp}° ({esc(cond_ar)} / {esc(cond_fr)})، الرطوبة {round(hum)}% والرياح {round(wind)} km/h. لآخر لحظة، تابع النسخة الحية من الرئيسية.</p>
+<p><strong>واش الطقس ف{name_ar} دابا دقيق؟</strong><br>هاد الصفحة مولّدة من بيانات <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> بتاريخ {esc(today)}: الحرارة الآن {ctemp}° ({esc(cond_ar)} / {esc(cond_fr)})، الرطوبة {round(hum)}% والرياح {round(wind)} km/h. لآخر لحظة، تابع النسخة الحية من الرئيسية.</p>
 <p><strong>شنو العظمى والصغرى اليوم؟ / Quelle est la max/min aujourd\u2019hui ?</strong><br>العظمى {round(day_high)}° والصغرى {round(day_low)}° بتاريخ {esc(today)}. التوقعات 7 أيام فالجدول أعلاه كتوريك كل نهار بالتفصيل.</p>
-<p><strong>واش غادي يطيح المطر؟ / Va-t-il pleuvoir ?</strong><br>احتمال المطر اليوم {rain_p}% حسب Open-Meteo. إلا كان احتمال مرتفع، خد معاك مظلة فالنهار والسفر.</p>
+<p><strong>واش غادي يطيح المطر؟ / Va-t-il pleuvoir ?</strong><br>احتمال المطر اليوم {rain_p}% حسب <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>. إلا كان احتمال مرتفع، خد معاك مظلة فالنهار والسفر.</p>
 </section>"""
 
 def fetch(lat,lon):
@@ -128,8 +128,8 @@ def city_html(cid,name_ar,name_fr,region_ar,region_fr,lat,lon,data,cities):
     canonical=f"{BASE}/ville/{cid}/"
     title=f"طقس {name_ar} اليوم | Météo {name_fr} aujourd'hui — طقسنا المغرب"
     desc=(f"طقس {name_ar} اليوم: {ctemp}° ({cond_ar})، العظمى {round(day_high)}° والصغرى {round(day_low)}°. "
-          f"أحوال الطقس في {name_ar} وتوقعات الطقس المغرب 10 أيام. "
-          f"Météo {name_fr} aujourd'hui : {ctemp}° ({cond_fr}), max {round(day_high)}° min {round(day_low)}°. Temps {name_fr}, prévisions 10 jours. Open-Meteo.")
+          f"أحوال الطقس في {name_ar} وتوقعات الطقس المغرب 7 أيام. "
+          f"Météo {name_fr} aujourd'hui : {ctemp}° ({cond_fr}), max {round(day_high)}° min {round(day_low)}°. Temps {name_fr}, prévisions 7 jours. Open-Meteo.")
     share_text = (
         f"🌤️ طقس {name_ar} اليوم: {ctemp}° ({cond_ar})\n"
         f"العظمى {round(day_high)}° · الصغرى {round(day_low)}°\n"
@@ -164,12 +164,12 @@ def city_html(cid,name_ar,name_fr,region_ar,region_fr,lat,lon,data,cities):
 <div class="pill">المطر<br><strong>{rain_p}%</strong> · {precip} مم</div>
 <div class="pill">الشروق والغروب<br><strong>{sunrise}</strong> → <strong>{sunset}</strong></div>
 </div>
-<p><small>بيانات Open-Meteo مولّدة في {datetime.now(LOCAL_TZ).strftime('%Y-%m-%d %H:%M Africa/Casablanca')} — هذه صفحة ثابتة قابلة للفهرسة، لآخر لحظة تابع النسخة الحية: <a href="{BASE}/#/ville/{cid}">طقس {esc(name_ar)} الحي</a></small></p>
+<p><small>بيانات <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> مولّدة في {datetime.now(LOCAL_TZ).strftime('%Y-%m-%d %H:%M Africa/Casablanca')} — هذه صفحة ثابتة قابلة للفهرسة، لآخر لحظة تابع النسخة الحية: <a href="{BASE}/#/ville/{cid}">طقس {esc(name_ar)} الحي</a></small></p>
 </section>
 <section class="card">
 <h2>شنو خاص بـ{esc(name_ar)}؟ · À propos de {esc(name_fr)}</h2>
 <p>{esc(city_intro(cid, name_ar, name_fr, region_ar, region_fr, ctemp, cond_ar, day_high, day_low))}</p>
-<p><small>المنطقة: {esc(region_ar)} · Région : {esc(region_fr)} — بيانات Open-Meteo، توقت Africa/Casablanca.</small></p>
+<p><small>المنطقة: {esc(region_ar)} · Région : {esc(region_fr)} — بيانات <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>، توقت Africa/Casablanca.</small></p>
 </section>
 {city_faq(cid, name_ar, name_fr, ctemp, cond_ar, cond_fr, rain_p, day_high, day_low, wind, hum, today)}
 <section class="card">
@@ -177,7 +177,7 @@ def city_html(cid,name_ar,name_fr,region_ar,region_fr,lat,lon,data,cities):
 <table><thead><tr><th>اليوم · Jour</th><th>السماء · Ciel</th><th>العظمى / الصغرى</th><th>المطر</th></tr></thead><tbody>
 {daily_html}
 </tbody></table>
-<p><small>توقعات الطقس المغرب 10 أيام: <a href="{BASE}/">طقسنا المغرب</a></small></p>
+<p><small>توقعات الطقس المغرب 7 أيام: <a href="{BASE}/">طقسنا المغرب</a></small></p>
 </section>
 <section class="card"><div class="ad-banner-wrap"><div class="ad-banner-160x300" data-ad-placement="32639355"><script>atOptions = {{'key':'83269516cc1dd11cd384e08c23397f25','format':'iframe','height':300,'width':160,'params':{{}}}};</script><script data-cfasync="false" src="https://bicea.org/22/83269516cc1dd11cd384e08c23397f25"></script></div></div></section>
 <section class="card"><p><a href="{BASE}/#map">🗺️ شوف خريطة المغرب · Voir la carte du Maroc</a></p></section>
@@ -185,29 +185,36 @@ def city_html(cid,name_ar,name_fr,region_ar,region_fr,lat,lon,data,cities):
 <h2>مدن قريبة · Villes proches</h2>
 <div class="chips">{others}</div>
 </section>
-<footer><small>طقسنا المغرب — Taqsna Maroc · Yassin Essaih · Open-Meteo · <a href="{BASE}/">Meteo Maroc</a></small></footer>
+<footer><small>طقسنا المغرب — Taqsna Maroc · Yassin Essaih · <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> · <a href="{BASE}/">Meteo Maroc</a></small></footer>
 </div>{COPY_SCRIPT}</body></html>
 """
 
 def main():
     out_sitemap=["<?xml version=\"1.0\" encoding=\"UTF-8\"?>",'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
         f'  <url><loc>{BASE}/</loc><changefreq>hourly</changefreq><priority>1.0</priority></url>']
-    created=[]
+    created=[]; failures=[]
     for c in CITIES:
         cid,name_ar,name_fr,region_ar,region_fr,lat,lon=c
-        print(f"fetching {cid}...")
-        data=fetch(lat,lon)
-        html=city_html(*c,data,CITIES)
-        d=ROOT/"ville"/cid
-        d.mkdir(parents=True,exist_ok=True)
-        (d/"index.html").write_text(html,encoding="utf-8")
-        created.append(f"ville/{cid}/index.html")
-        today_str=(data.get('current') or {}).get('time','')[:10]
-        out_sitemap.append(f'  <url><loc>{BASE}/ville/{cid}/</loc><lastmod>{today_str}</lastmod><changefreq>daily</changefreq><priority>0.9</priority></url>')
+        try:
+            print(f"fetching {cid}...")
+            data=fetch(lat,lon)
+            html=city_html(*c,data,CITIES)
+            d=ROOT/"ville"/cid
+            d.mkdir(parents=True,exist_ok=True)
+            (d/"index.html").write_text(html,encoding="utf-8")
+            created.append(f"ville/{cid}/index.html")
+            today_str=(data.get('current') or {}).get('time','')[:10]
+            out_sitemap.append(f'  <url><loc>{BASE}/ville/{cid}/</loc><lastmod>{today_str}</lastmod><changefreq>daily</changefreq><priority>0.9</priority></url>')
+        except Exception as e:
+            failures.append(cid)
+            print(f"ERROR: failed to generate {cid}: {e}", file=sys.stderr)
+            continue
     out_sitemap.append("</urlset>")
     (ROOT/"sitemap.xml").write_text("\n".join(out_sitemap)+"\n",encoding="utf-8")
     print("created:",created)
-    print("sitemap updated:",len(created),"cities")
+    print(f"sitemap updated: {len(created)} cities")
+    if failures:
+        print(f"failures (skipped, previous pages kept): {failures}", file=sys.stderr)
 
 if __name__=="__main__":
     main()
