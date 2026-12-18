@@ -82,7 +82,13 @@ table{width:100%;border-collapse:collapse}th,td{padding:9px;text-align:start;bor
 small{color:#475569}
 .ad-banner-160x300{width:160px;height:300px;margin:18px auto;display:flex;align-items:center;justify-content:center;border:2px dashed #7dd3fc;border-radius:12px;background:#f0f9ff;color:#0369a1;padding:0;text-align:center;box-sizing:content-box;overflow:visible}
 .ad-banner-wrap{display:flex;justify-content:center}
+.share-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.share-btn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:8px 14px;border-radius:999px;font-weight:800;text-decoration:none}
+.share-wa{background:#22c55e;color:#052e16}
+.share-copy{background:#fff;color:#075985;border:1px solid #7dd3fc;cursor:pointer;font-family:inherit;font-size:14px}
 """
+
+COPY_SCRIPT = "<script>document.querySelectorAll('[data-copy-link]').forEach(function(b){b.addEventListener('click',function(){var u=b.getAttribute('data-copy-link');function done(){var o=b.textContent;b.textContent='✅ تنسخ';setTimeout(function(){b.textContent=o;},1800);}function fallback(){var ta=document.createElement('textarea');ta.value=u;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done();}catch(e){}document.body.removeChild(ta);}if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(u).then(done).catch(fallback);}else{fallback();}});});</script>"
 
 def city_html(cid,name_ar,name_fr,region_ar,region_fr,lat,lon,data,cities):
     cur=data.get("current") or {}
@@ -124,6 +130,14 @@ def city_html(cid,name_ar,name_fr,region_ar,region_fr,lat,lon,data,cities):
     desc=(f"طقس {name_ar} اليوم: {ctemp}° ({cond_ar})، العظمى {round(day_high)}° والصغرى {round(day_low)}°. "
           f"أحوال الطقس في {name_ar} وتوقعات الطقس المغرب 10 أيام. "
           f"Météo {name_fr} aujourd'hui : {ctemp}° ({cond_fr}), max {round(day_high)}° min {round(day_low)}°. Temps {name_fr}, prévisions 10 jours. Open-Meteo.")
+    share_text = (
+        f"🌤️ طقس {name_ar} اليوم: {ctemp}° ({cond_ar})\n"
+        f"العظمى {round(day_high)}° · الصغرى {round(day_low)}°\n"
+        f"☔ المطر: {rain_p}% · 🌬️ الرياح: {round(wind)} km/h\n"
+        f"{canonical}"
+    )
+    wa_url = "https://wa.me/?text=" + urllib.parse.quote(share_text, safe="")
+    share_html = f'''<div class="share-row"><a class="share-btn share-wa" href="{wa_url}" target="_blank" rel="noopener">💬 شارك في واتساب</a><button type="button" class="share-btn share-copy" data-copy-link="{canonical}">📋 نسخ الرابط</button></div>'''
     return f"""<!doctype html><html lang="ar" dir="rtl"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{esc(title)}</title>
@@ -140,6 +154,7 @@ def city_html(cid,name_ar,name_fr,region_ar,region_fr,lat,lon,data,cities):
 <p><strong>Météo {esc(name_fr)} aujourd'hui :</strong> {ctemp}° — {esc(cond_ar)} / {esc(cond_fr)}</p>
 <p>العظمى {round(day_high)}° · الصغرى {round(day_low)}° · {today}</p>
 <div>{alert_html}</div>
+{share_html}
 </section>
 <section class="card">
 <h2>تفاصيل اليوم · Détails du jour</h2>
@@ -171,7 +186,7 @@ def city_html(cid,name_ar,name_fr,region_ar,region_fr,lat,lon,data,cities):
 <div class="chips">{others}</div>
 </section>
 <footer><small>طقسنا المغرب — Taqsna Maroc · Yassin Essaih · Open-Meteo · <a href="{BASE}/">Meteo Maroc</a></small></footer>
-</div></body></html>
+</div>{COPY_SCRIPT}</body></html>
 """
 
 def main():

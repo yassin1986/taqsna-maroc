@@ -62,6 +62,14 @@ a:hover{text-decoration:underline}
 .card:hover{text-decoration:none;box-shadow:0 8px 24px rgba(2,132,199,.15)}
 .card .r{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .card small{color:var(--mut);display:block}
+.card-main{display:block;color:inherit}
+.card-main:hover{text-decoration:none}
+.share-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.share-btn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:8px 14px;border-radius:999px;font-weight:800;text-decoration:none;border:1px solid transparent;cursor:pointer;font-family:inherit;font-size:14px}
+.share-wa{background:#22c55e;color:#052e16}
+.share-wa:hover{text-decoration:none;background:#16a34a;color:#052e16}
+.share-copy{background:#f0f9ff;color:#075985;border-color:#7dd3fc}
+.share-copy:hover{text-decoration:none}
 .big{font-size:40px;font-weight:900;margin:8px 0 2px}
 .feels{font-size:14px;color:var(--mut);font-weight:600}
 .meta{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
@@ -346,6 +354,19 @@ function advice(w){
   return t("مزيان: لباس خفيف مع جاكيت خفيف فالليل.","Doux: vêtement léger.");
 }
 
+// ====== مشاركة واتساب ونسخ الرابط ======
+const SITE_BASE = "https://yassin1986.github.io/taqsna-maroc";
+function cityUrl(id){ return SITE_BASE + "/ville/" + id + "/"; }
+function shareText(w){
+  const hi = w.daily[0]?.high ?? "—", lo = w.daily[0]?.low ?? "—";
+  if(lang==="ar") return `🌤️ طقس ${nameOf(w)} اليوم: ${w.temp}° (${condTxt(w)})\nالعظمى ${hi}° · الصغرى ${lo}°\n☔ المطر: ${w.rainChance}% · 🌬️ الرياح: ${w.wind} km/h\n${cityUrl(w.id)}`;
+  return `🌤️ Météo ${nameOf(w)} aujourd'hui : ${w.temp}° (${condTxt(w)})\nMax ${hi}° · Min ${lo}°\n☔ Pluie : ${w.rainChance}% · 🌬️ Vent : ${w.wind} km/h\n${cityUrl(w.id)}`;
+}
+function waShareUrl(w){ return "https://wa.me/?text=" + encodeURIComponent(shareText(w)); }
+function shareRow(w){
+  return `<div class="share-row"><a class="share-btn share-wa" href="${waShareUrl(w)}" target="_blank" rel="noopener" aria-label="${t("مشاركة طقس ","Partager la météo ")}${esc(nameOf(w))}">💬 ${t("واتساب","WhatsApp")}</a><button type="button" class="share-btn share-copy" data-copy-link="${cityUrl(w.id)}">📋 ${t("نسخ الرابط","Copier le lien")}</button></div>`;
+}
+
 // SEO ديناميكي لكل مدينة
 function setSEO(title,desc){
   document.title = title;
@@ -526,13 +547,13 @@ function renderHome(app){
     ${[["default","افتراضي"],["temp","الحرارة"],["rain","المطر"],["wind","الرياح"]].map(([k,l])=>`<button class="chip ${sortMode===k?"on":""}" data-sort="${k}">${lang==="ar"?l:{default:"Défaut",temp:"Temp",rain:"Pluie",wind:"Vent"}[k]}</button>`).join("")}
   </div>
   <section><h2>${t("المدن الرئيسية — تفاصيل اليوم","Villes principales")}</h2><div class="grid">
-    ${list.map(w=>`<a class="card" href="ville/${w.id}">
+    ${list.map(w=>`<div class="card"><a class="card-main" href="ville/${w.id}">
       <div class="r"><div><strong>${esc(nameOf(w))}</strong><small>${esc(regionOf(w))}${w.live?" · LIVE":""}</small></div><span style="font-size:34px">${w.e}</span></div>
       <div class="big">${w.temp}° <span class="feels">${t("محسوس","Ressenti")} ${w.feels}°</span></div>
       <div><strong>${esc(condTxt(w))}</strong> · ${w.daily[0]?.high??"—"}° / ${w.daily[0]?.low??"—"}°</div>
       <div class="meta"><span>💧 ${w.humidity}%</span><span>🌬️ ${w.wind} km/h</span><span>☔ ${w.rainChance}%</span><span>☀️ UV ${w.um}</span></div>
       <div class="mini">${w.hourly.slice(0,6).map(h=>`<span>${esc(h.time)} ${h.temp}°</span>`).join("")}</div>
-      <span class="more">${t("دخل للتفاصيل →","Détails →")}</span></a>`).join("")}
+      <span class="more">${t("دخل للتفاصيل →","Détails →")}</span></a>${shareRow(w)}</div>`).join("")}
   </div></section>
     <section id="map" class="wx-map-section" aria-label="Weather map">
     <h2>${t("خريطة طقس المغرب — المطر والرادار","Carte météo du Maroc — pluie et radar")}</h2>
@@ -581,6 +602,7 @@ function renderCity(app,w){
     <h1>${t("طقس "+w.nameAr+" اليوم","Météo "+w.nameFr+" aujourd'hui")}</h1>
     <p class="mut">${esc(regionOf(w))} · ${esc(lastUpdated)} · ${w.live?t("بيانات حقيقية Open-Meteo","Données réelles Open-Meteo"):t("بيانات احتياطية","Données d'appoint")}</p>
     ${alerts.length?`<div class="alerts">${alerts.map(a=>`<span class="alert">⚠️ ${esc(a)}</span>`).join("")}</div>`:""}
+    ${shareRow(w)}
     <div class="nowRow"><div><div class="huge">${w.temp}°</div><p><strong>${esc(condTxt(w))}</strong> · ${t("محسوس","Ressenti")} ${w.feels}°</p><p class="mut">${t("العظمى","Max")} ${w.daily[0]?.high}° / ${t("الصغرى","Min")} ${w.daily[0]?.low}°</p></div>
     <div style="font-size:88px">${w.e}</div>
     <div class="facts"><span>💧 ${t("الرطوبة","Humidité")} ${w.humidity}%</span><span>🌬️ ${t("الرياح","Vent")} ${w.wind} km/h ${lang==="ar"?w.windDirAr:w.windDirFr}</span><span>☔ ${t("المطر","Pluie")} ${w.rainChance}%</span><span>☀️ UV ${w.um} — ${uvWord(w.um)}</span><span>🌅 ${w.sunrise} — 🌇 ${w.sunset}</span><span>⏱️ ${t("مدة النهار","Durée")} ${dH}h${dM}m</span></div></div>
@@ -616,6 +638,15 @@ function renderCity(app,w){
 document.getElementById("refreshBtn").onclick = ()=>loadAll();
 document.getElementById("langBtn").onclick = ()=>{ lang = lang==="ar"?"fr":"ar"; render(); };
 window.addEventListener("hashchange", render);
+
+document.addEventListener("click", e=>{
+  const b = e.target.closest ? e.target.closest("[data-copy-link]") : null;
+  if(!b) return;
+  const u = b.getAttribute("data-copy-link");
+  const done = ()=>{ const o=b.textContent; b.textContent = "✅ " + t("تنسخ","Copié"); setTimeout(()=>{ b.textContent=o; },1800); };
+  const fallback = ()=>{ const ta=document.createElement("textarea"); ta.value=u; document.body.appendChild(ta); ta.select(); try{ document.execCommand("copy"); done(); }catch(err){} document.body.removeChild(ta); };
+  if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(u).then(done).catch(fallback); } else { fallback(); }
+});
 
 // بداية: بيانات احتياطية فورية ثم جلب حقيقي
 data = demoData(); render(); loadAll();
