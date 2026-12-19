@@ -91,6 +91,7 @@ a{color:#0369a1}.wrap{max-width:860px;margin:0 auto;padding:16px}
 .hero{background:linear-gradient(135deg,#075985,#0284c7 55%,#38bdf8);color:#fff;border-radius:20px;padding:22px;margin:8px 0}
 .h1{font-size:28px;margin:6px 0}.card{background:#fff;border:1px solid #e0f2fe;border-radius:16px;padding:16px;margin:14px 0}
 table{width:100%;border-collapse:collapse}th,td{padding:9px;text-align:start;border-bottom:1px solid #f1f5f9}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
 .alert{background:#fef3c7;border:1px solid #fde68a;padding:8px 12px;border-radius:999px;font-weight:800;display:inline-block;margin:4px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pill{background:#f0f9ff;padding:10px;border-radius:12px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}.chip{background:#fff;border:1px solid #7dd3fc;padding:7px 13px;border-radius:999px;font-weight:800}
@@ -192,9 +193,9 @@ def city_html(cid,name_ar,name_fr,region_ar,region_fr,lat,lon,data,cities):
 {city_faq(cid, name_ar, name_fr, ctemp, cond_ar, cond_fr, rain_p, day_high, day_low, wind, hum, today)}
 <section class="card">
 <h2>توقعات 14 يومًا في {esc(name_ar)} · Prévisions 14 jours — {esc(name_fr)}</h2>
-<table><thead><tr><th>اليوم · Jour</th><th>السماء · Ciel</th><th>العظمى / الصغرى</th><th>المطر</th><th>كمية المطر</th><th>هبات قصوى</th><th>ثلج</th></tr></thead><tbody>
+<div class="tblwrap"><table><thead><tr><th>اليوم · Jour</th><th>السماء · Ciel</th><th>العظمى / الصغرى</th><th>المطر</th><th>كمية المطر</th><th>هبات قصوى</th><th>ثلج</th></tr></thead><tbody>
 {daily_html}
-</tbody></table>
+</tbody></table></div>
 <p><small>توقعات الطقس المغرب 14 يومًا: <a href="{BASE}/">طقسنا المغرب</a></small></p>
 </section>
 <section class="card"><div class="ad-banner-wrap"><div class="ad-banner-160x300" data-ad-placement="32639355"><script>atOptions = {{'key':'83269516cc1dd11cd384e08c23397f25','format':'iframe','height':300,'width':160,'params':{{}}}};</script><script data-cfasync="false" src="https://bicea.org/22/83269516cc1dd11cd384e08c23397f25"></script></div></div></section>

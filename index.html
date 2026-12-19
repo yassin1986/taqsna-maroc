@@ -239,7 +239,7 @@ function autoNews(){
       "المطر اليوم: "+wet.nameAr+" بنسبة "+fmt(wet.rainChance,"%")+"",
       "Pluie aujourd'hui: "+wet.nameFr+" "+fmt(wet.rainChance,"%")+"",
       "أعلى احتمال أمطار بين المدن اليوم ("+fmt(wet.precipMm," مم")+" حاليا). "+ (wet.rainChance>=40?"خذ مظلة ولبس طبقة مقاومة للماء.":"أمطار خفيفة محتملة، تابع التحديث."),
-      "Probabilité de pluie la plus élevée ("+wet.precipMm+" mm). "+(wet.rainChance>=40?"Prendre un parapluie.":"Pluie légère possible.")),
+      "Probabilité de pluie la plus élevée ("+fmt(wet.precipMm," mm")+". "+(wet.rainChance>=40?"Prendre un parapluie.":"Pluie légère possible.")),
     mk(cold,
       "الأبرد اليوم: "+cold.nameAr+" بـ "+fmtT(cold.temp)+" — خطر صقيع ليلي",
       "Le plus froid: "+cold.nameFr+" "+fmtT(cold.temp)+" — risque de gelée",
@@ -653,7 +653,7 @@ function renderCity(app,w){
     <div class="metric"><small>${t("المطر","Pluie")}</small><strong>${fmt(w.precipMm," mm")}</strong><span>${fmt(w.rainChance,"%")}</span></div>
     <div class="metric"><small>${t("نقطة الندى (تقدير)","Point de rosée (estimé)")}</small><strong>${fmtT(w.dewPoint)}</strong></div>
     <div class="metric"><small>${t("جودة الهواء","Air")}</small><strong>AQI —</strong><span>${t("غير متاح حاليًا (لا بيانات حقيقية)","Non disponible (aucune donnée réelle)")}</span></div>
-    <div class="metric"><small>${t("القمر","Lune")}</small><strong>🌙</strong><span>${t("هلال","Croissant")}</span></div>
+    <div class="metric"><small>${t("القمر","Lune")}</small><strong>🌙 —</strong><span>${t("مرحلة القمر غير متاح حاليًا (لا بيانات حقيقية)","Phase lunaire non disponible (aucune donnée réelle)")}</span></div>
   </div></section>
   <section><h2>${t("مخطط 48 ساعة","Graphique 48h")}</h2><div class="chartBox"><svg class="chart" viewBox="0 0 100 100" preserveAspectRatio="none"><polyline fill="none" stroke="#0284c7" stroke-width="2" points="${pts}"></polyline></svg><div class="bars">${w.hourly.map(h=>`<i style="height:${isNum(h.rain)?Math.max(3,h.rain):0}%"></i>`).join("")}</div><p class="mut">${fmtT(minT)} — ${fmtT(maxT)}</p></div>
   <div class="hrow">${w.hourly.map(h=>`<div class="hcell"><small>${esc(h.time)}</small><span style="font-size:22px">${h.e}</span><strong>${fmtT(h.temp)}</strong><small>☔ ${fmt(h.rain,"%")} · 🌬️ ${fmt(h.wind," km/h")} · 💨 ${fmt(h.gust," km/h")}</small><small>${t("محسوس","Ressenti")} ${fmtT(h.feels)} · ${t("مطر","Pluie")} ${fmt(h.precipMm,"mm")} · ${t("رؤية","Visibilité")} ${fmt(h.visibility," km")}</small></div>`).join("")}</div></section>
