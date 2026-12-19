@@ -7,7 +7,7 @@
 <title>طقسنا المغرب — الطقس اليوم في المدن المغربية | Meteo Maroc</title>
 <meta name="description" content="طقسنا المغرب: الطقس اليوم وغدا وأخبار الطقس بالفيديو في الدار البيضاء، الرباط، مراكش، أكادير، طنجة… الحرارة، المطر، الرياح والرطوبة. بيانات حقيقية Open-Meteo. Meteo Maroc aujourd'hui, actu et vidéo.">
 <meta property="og:title" content="طقسنا المغرب — Meteo Maroc">
-<meta property="og:description" content="طقس المغرب اليوم بالتفصيل لكل مدينة: الساعات، 7 أيام، المطر والرياح.">
+<meta property="og:description" content="طقس المغرب اليوم بالتفصيل لكل مدينة: الساعات، 48 ساعة و14 يومًا، المطر والرياح.">
 <meta property="og:type" content="website">
 <link rel="canonical" href="https://yassin1986.github.io/taqsna-maroc/">
 <meta property="og:url" content="https://yassin1986.github.io/taqsna-maroc/">
@@ -223,33 +223,33 @@ const DAY_FR=["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"]
 function autoNews(){
   const vals = Object.values(data).filter(w=>w && w.live && !w.unavailable);
   if(!vals.length) return [];
-  const hot = vals.slice().sort((a,b)=>b.temp-a.temp)[0];
-  const cold = vals.slice().sort((a,b)=>a.temp-b.temp)[0];
-  const wet = vals.slice().sort((a,b)=>b.rainChance-a.rainChance)[0];
-  const windy = vals.slice().sort((a,b)=>b.wind-a.wind)[0];
+  const hot = vals.slice().sort((a,b)=>(b.temp??-Infinity)-(a.temp??-Infinity))[0];
+  const cold = vals.slice().sort((a,b)=>(a.temp??Infinity)-(b.temp??Infinity))[0];
+  const wet = vals.slice().sort((a,b)=>(b.rainChance??-1)-(a.rainChance??-1))[0];
+  const windy = vals.slice().sort((a,b)=>(b.wind??-1)-(a.wind??-1))[0];
   const today = (lastUpdated||fmtNow()).slice(0,10);
   const mk = (city, tAr, tFr, dAr, dFr) => ({src: (city.live ? "Open-Meteo — "+today : "بيانات تجريبية — "+today), url: "#/ville/"+city.id, id: city.id, tAr, tFr, dAr, dFr});
   return [
     mk(hot,
-      (hot.live?"":"[تجريبي] ")+"الأحر اليوم: "+hot.nameAr+" بـ "+hot.temp+"° — "+hot.conditionAr,
-      (hot.live?"":"[démo] ")+"Le plus chaud: "+hot.nameFr+" "+hot.temp+"° — "+hot.conditionFr,
-      "أعلى حرارة مسجلة اليوم في المغرب. المحسوسة: "+hot.feels+"°، الرطوبة "+hot.humidity+"%، الرياح "+hot.wind+" km/h من "+hot.windDirAr+".",
-      "Température la plus élevée aujourd'hui. Ressenti: "+hot.feels+"°, humidité "+hot.humidity+"%, vent "+hot.wind+" km/h "+hot.windDirFr+"."),
+      (hot.live?"":"[تجريبي] ")+"الأحر اليوم: "+hot.nameAr+" بـ "+fmtT(hot.temp)+" — "+hot.conditionAr,
+      (hot.live?"":"[démo] ")+"Le plus chaud: "+hot.nameFr+" "+fmtT(hot.temp)+" — "+hot.conditionFr,
+      "أعلى حرارة مسجلة اليوم في المغرب. المحسوسة: "+fmtT(hot.feels)+"، الرطوبة "+fmt(hot.humidity,"%")+"، الرياح "+fmt(hot.wind," km/h")+" من "+hot.windDirAr+".",
+      "Température la plus élevée aujourd'hui. Ressenti: "+fmtT(hot.feels)+", humidité "+fmt(hot.humidity,"%")+", vent "+fmt(hot.wind," km/h")+" "+hot.windDirFr+"."),
     mk(wet,
-      "المطر اليوم: "+wet.nameAr+" بنسبة "+wet.rainChance+"%",
-      "Pluie aujourd'hui: "+wet.nameFr+" "+wet.rainChance+"%",
-      "أعلى احتمال أمطار بين المدن اليوم ("+wet.precipMm+" مم حاليا). "+ (wet.rainChance>=40?"خذ مظلة ولبس طبقة مقاومة للماء.":"أمطار خفيفة محتملة، تابع التحديث."),
+      "المطر اليوم: "+wet.nameAr+" بنسبة "+fmt(wet.rainChance,"%")+"",
+      "Pluie aujourd'hui: "+wet.nameFr+" "+fmt(wet.rainChance,"%")+"",
+      "أعلى احتمال أمطار بين المدن اليوم ("+fmt(wet.precipMm," مم")+" حاليا). "+ (wet.rainChance>=40?"خذ مظلة ولبس طبقة مقاومة للماء.":"أمطار خفيفة محتملة، تابع التحديث."),
       "Probabilité de pluie la plus élevée ("+wet.precipMm+" mm). "+(wet.rainChance>=40?"Prendre un parapluie.":"Pluie légère possible.")),
     mk(cold,
-      "الأبرد اليوم: "+cold.nameAr+" بـ "+cold.temp+"° — خطر صقيع ليلي",
-      "Le plus froid: "+cold.nameFr+" "+cold.temp+"° — risque de gelée",
-      "أدنى حرارة بين المدن. الصغرى المتوقعة "+(cold.daily[0]?.low??cold.temp)+"°، الشروق "+cold.sunrise+" والغروب "+cold.sunset+". لبس معطف للصباح والليل.",
-      "Température la plus basse. Min "+(cold.daily[0]?.low??cold.temp)+"°, lever "+cold.sunrise+", coucher "+cold.sunset+"."),
+      "الأبرد اليوم: "+cold.nameAr+" بـ "+fmtT(cold.temp)+" — خطر صقيع ليلي",
+      "Le plus froid: "+cold.nameFr+" "+fmtT(cold.temp)+" — risque de gelée",
+      "أدنى حرارة بين المدن. الصغرى المتوقعة "+fmtT(cold.daily[0]?.low??cold.temp)+"، الشروق "+cold.sunrise+" والغروب "+cold.sunset+". لبس معطف للصباح والليل.",
+      "Température la plus basse. Min "+fmtT(cold.daily[0]?.low??cold.temp)+", lever "+cold.sunrise+", coucher "+cold.sunset+"."),
     mk(windy,
-      "الرياح: "+windy.nameAr+" "+windy.wind+" km/h ("+windy.windDirAr+")",
-      "Vent: "+windy.nameFr+" "+windy.wind+" km/h ("+windy.windDirFr+")",
-      "أقوى رياح اليوم، الهبات "+windy.gust+" km/h. انتبه في السفر وبجانب البحر، وخصوصا في الشمال والجنوب.",
-      "Vent le plus fort aujourd'hui, rafales "+windy.gust+" km/h. Prudence en voyage.")
+      "الرياح: "+windy.nameAr+" "+fmt(windy.wind," km/h")+" ("+windy.windDirAr+")",
+      "Vent: "+windy.nameFr+" "+fmt(windy.wind," km/h")+" ("+windy.windDirFr+")",
+      "أقوى رياح اليوم، الهبات "+fmt(windy.gust," km/h")+". انتبه في السفر وبجانب البحر، وخصوصا في الشمال والجنوب.",
+      "Vent le plus fort aujourd'hui, rafales "+fmt(windy.gust," km/h")+". Prudence en voyage.")
   ];
 }
 let lang = "ar"; // اللغة الحالية
@@ -261,6 +261,7 @@ let loading = false, loadError = null, lastUpdated = "";
 
 // كيحول weather_code ديال Open-Meteo للاسم والأيقونة
 function condFor(code, isDay){
+  if(code==null || Number.isNaN(Number(code))) return {k:"unavailable",ar:"غير متاحة",fr:"Indisponible",e:"❓"};
   code = Number(code);
   const night = isDay === 0;
   if(code === 0) return night ? {k:"moon",ar:"صافٍ",fr:"Clair",e:"🌙"} : {k:"sun",ar:"مشمس",fr:"Ensoleille",e:"☀️"};
@@ -272,6 +273,7 @@ function condFor(code, isDay){
   return {k:"rain",ar:"أمطار",fr:"Pluie",e:"🌦️"};
 }
 function windDir(deg){
+  if(deg==null || Number.isNaN(Number(deg))) return {ar:"—",fr:"—"};
   const d = ((Number(deg)||0)%360+360)%360;
   const t = [[23,"شمالية","Nord"],[68,"شمالية شرقية","Nord-est"],[113,"شرقية","Est"],[158,"جنوبية شرقية","Sud-est"],[203,"جنوبية","Sud"],[248,"جنوبية غربية","Sud-ouest"],[293,"غربية","Ouest"],[338,"شمالية غربية","Nord-ouest"],[361,"شمالية","Nord"]];
   for(const [lim,a,f] of t){ if(d<lim) return {ar:a,fr:f}; }
@@ -284,46 +286,52 @@ const condTxt = w => lang==="ar"?w.conditionAr:w.conditionFr;
 const fmtNow = ()=>{ try{ return new Intl.DateTimeFormat("en-GB",{timeZone:"Africa/Casablanca",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date()).replace(",",""); }catch(e){ return new Date().toISOString().slice(0,16).replace("T"," "); } };
 const timePart = s => s && s.length>=16 ? s.slice(11,16) : "—";
 const esc = s => String(s).replace(/[&<>"]/g, m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
+const isNum = v => v!=null && v!=="" && !Number.isNaN(Number(v));
+const r0 = v => isNum(v) ? Math.round(Number(v)) : null;
+const r1 = v => isNum(v) ? Math.round(Number(v)*10)/10 : null;
+const fmt = (v,suf="") => isNum(v) ? `${v}${suf}` : "—";
+const fmtT = v => isNum(v) ? `${v}°` : "—";
 
 // جلب مدينة وحدة من Open-Meteo
 async function fetchCity(c){
   const url = "https://api.open-meteo.com/v1/forecast?latitude="+c.lat+"&longitude="+c.lon+
     "&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m,pressure_msl,precipitation,visibility,cloud_cover,is_day"+
-    "&hourly=temperature_2m,precipitation_probability,weather_code,wind_speed_10m,relative_humidity_2m"+
-    "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,sunrise,sunset,wind_speed_10m_max,uv_index_max"+
-    "&timezone=Africa%2FCasablanca&forecast_days=7";
+    "&hourly=temperature_2m,apparent_temperature,precipitation,precipitation_probability,weather_code,wind_speed_10m,wind_gusts_10m,relative_humidity_2m,visibility"+
+    "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,snowfall_sum,sunrise,sunset,wind_speed_10m_max,wind_gusts_10m_max,uv_index_max"+
+    "&timezone=Africa%2FCasablanca&forecast_days=14";
   const r = await fetch(url);
   if(!r.ok) throw new Error("Open-Meteo "+r.status);
   const j = await r.json();
   const cur = j.current||{}; const co = condFor(cur.weather_code, cur.is_day);
   const wd = windDir(cur.wind_direction_10m);
-  const hum = Math.round(cur.relative_humidity_2m ?? 60);
-  const temp = Math.round(cur.temperature_2m ?? 20);
+  const hum = r0(cur.relative_humidity_2m);
+  const temp = r0(cur.temperature_2m);
   const ht = j.hourly?.time||[]; const curT = cur.time||"";
-  let start = ht.findIndex(x=>x>=curT); if(start<0) start = Math.max(0, ht.length-24);
+  let start = ht.findIndex(x=>x>=curT); if(start<0) start = Math.max(0, ht.length-48);
   const hourly = [];
-  for(let i=0;i<24;i++){ const idx=start+i; if(idx>=ht.length) break;
-    const hc = condFor(j.hourly.weather_code?.[idx] ?? 0, null);
-    hourly.push({time: i===0?"الآن":ht[idx].slice(11,16), temp: Math.round(j.hourly.temperature_2m?.[idx] ?? temp), cond: hc.k, condAr: hc.ar, condFr: hc.fr, e: hc.e, rain: Math.round(j.hourly.precipitation_probability?.[idx] ?? 0), wind: Math.round(j.hourly.wind_speed_10m?.[idx] ?? cur.wind_speed_10m ?? 10), humidity: Math.round(j.hourly.relative_humidity_2m?.[idx] ?? hum)});
+  for(let i=0;i<48;i++){ const idx=start+i; if(idx>=ht.length) break;
+    const hc = condFor(j.hourly.weather_code?.[idx], null);
+    hourly.push({time: i===0?"الآن":ht[idx].slice(11,16), temp: r0(j.hourly.temperature_2m?.[idx]), feels: r0(j.hourly.apparent_temperature?.[idx]), precipMm: r1(j.hourly.precipitation?.[idx]), cond: hc.k, condAr: hc.ar, condFr: hc.fr, e: hc.e, rain: r0(j.hourly.precipitation_probability?.[idx]), wind: r0(j.hourly.wind_speed_10m?.[idx]), gust: r0(j.hourly.wind_gusts_10m?.[idx]), humidity: r0(j.hourly.relative_humidity_2m?.[idx]), visibility: isNum(j.hourly.visibility?.[idx]) ? Math.round(Number(j.hourly.visibility[idx])/100)/10 : null});
   }
   const daily=[]; const dt=j.daily?.time||[];
-  for(let i=0;i<Math.min(7,dt.length);i++){
-    const dc = condFor(j.daily.weather_code?.[i] ?? 0, 1);
+  for(let i=0;i<Math.min(14,dt.length);i++){
+    const dc = condFor(j.daily.weather_code?.[i], 1);
     const dow = new Date(dt[i]+"T12:00:00Z").getUTCDay();
-    daily.push({day: i===0?"اليوم":DAY_AR[dow], dayFr: i===0?"Aujourd'hui":DAY_FR[dow], high: Math.round(j.daily.temperature_2m_max?.[i] ?? temp), low: Math.round(j.daily.temperature_2m_min?.[i] ?? temp), cond: dc.k, condAr: dc.ar, condFr: dc.fr, rain: Math.round(j.daily.precipitation_probability_max?.[i] ?? 0), precipMm: Math.round((j.daily.precipitation_sum?.[i] ?? 0)*10)/10, wind: Math.round(j.daily.wind_speed_10m_max?.[i] ?? cur.wind_speed_10m ?? 10), um: Math.round(j.daily.uv_index_max?.[i] ?? 5)});
+    daily.push({day: i===0?"اليوم":DAY_AR[dow], dayFr: i===0?"Aujourd'hui":DAY_FR[dow], date: dt[i], high: r0(j.daily.temperature_2m_max?.[i]), low: r0(j.daily.temperature_2m_min?.[i]), cond: dc.k, condAr: dc.ar, condFr: dc.fr, rain: r0(j.daily.precipitation_probability_max?.[i]), precipMm: r1(j.daily.precipitation_sum?.[i]), snowfall: r1(j.daily.snowfall_sum?.[i]), wind: r0(j.daily.wind_speed_10m_max?.[i]), gustMax: r0(j.daily.wind_gusts_10m_max?.[i]), um: r0(j.daily.uv_index_max?.[i])});
   }
   const sr=j.daily?.sunrise?.[0]||"", ss=j.daily?.sunset?.[0]||"";
-  return {...c, temp, feels: Math.round(cur.apparent_temperature ?? temp), humidity: hum,
-    wind: Math.round(cur.wind_speed_10m ?? 10), gust: Math.round(cur.wind_gusts_10m ?? (cur.wind_speed_10m ?? 10)+12),
+  return {...c, temp, feels: r0(cur.apparent_temperature), humidity: hum,
+    wind: r0(cur.wind_speed_10m), gust: r0(cur.wind_gusts_10m),
     windDirAr: wd.ar, windDirFr: wd.fr, condition: co.k, conditionAr: co.ar, conditionFr: co.fr, e: co.e,
-    rainChance: daily[0]?.rain ?? 10, um: daily[0]?.um ?? 5,
+    rainChance: daily[0]?.rain ?? null, um: daily[0]?.um ?? null,
     sunrise: timePart(sr), sunset: timePart(ss),
-    pressure: Math.round(cur.pressure_msl ?? 1015),
-    visibility: cur.visibility!=null ? Math.round(cur.visibility/100)/10 : 11,
-    cloudCover: Math.round(cur.cloud_cover ?? 40),
-    dewPoint: Math.round(temp-(100-hum)/6),
-    precipMm: Math.round((cur.precipitation ?? 0)*10)/10,
-    daylight: (function(){ try{ const a=sr.slice(11,16).split(":").map(Number), b=ss.slice(11,16).split(":").map(Number); return Math.max(60,(b[0]*60+b[1])-(a[0]*60+a[1])); }catch(e){ return 620; } })(),
+    pressure: r0(cur.pressure_msl),
+    visibility: isNum(cur.visibility) ? Math.round(Number(cur.visibility)/100)/10 : null,
+    cloudCover: r0(cur.cloud_cover),
+    dewPoint: (isNum(temp)&&isNum(hum)) ? Math.round(temp-(100-hum)/6) : null,
+    precipMm: r1(cur.precipitation),
+    daylight: (function(){ try{ const a=sr.slice(11,16).split(":").map(Number), b=ss.slice(11,16).split(":").map(Number); if(a.some(isNaN)||b.some(isNaN)) return null; return Math.max(60,(b[0]*60+b[1])-(a[0]*60+a[1])); }catch(e){ return null; } })(),
+    modelName: null, modelTime: null, currentTime: cur.time||null, timezoneName: j.timezone||"Africa/Casablanca", tzAbbr: j.timezone_abbreviation||null,
     hourly, daily, live:true };
 }
 
@@ -332,7 +340,7 @@ function unavailableCity(c, reason){
   return {...c, temp:null, feels:null, humidity:null, wind:null, gust:null, windDirAr:"—", windDirFr:"—",
     condition:"unavailable", conditionAr:"غير متاحة حاليًا", conditionFr:"Indisponible", e:"❓",
     rainChance:null, um:null, sunrise:"—", sunset:"—", pressure:null, visibility:null, cloudCover:null,
-    dewPoint:null, precipMm:null, daylight:0, hourly:[], daily:[], live:false, unavailable:true, demo:false,
+    dewPoint:null, precipMm:null, daylight:null, modelName:null, modelTime:null, currentTime:null, timezoneName:"Africa/Casablanca", tzAbbr:null, hourly:[], daily:[], live:false, unavailable:true, demo:false,
     loadError: reason||"fetch failed"};
 }
 
@@ -373,9 +381,9 @@ function advice(w){
 const SITE_BASE = "https://yassin1986.github.io/taqsna-maroc";
 function cityUrl(id){ return SITE_BASE + "/ville/" + id + "/"; }
 function shareText(w){
-  const hi = w.daily[0]?.high ?? "—", lo = w.daily[0]?.low ?? "—";
-  if(lang==="ar") return `🌤️ طقس ${nameOf(w)} اليوم: ${w.temp}° (${condTxt(w)})\nالعظمى ${hi}° · الصغرى ${lo}°\n☔ المطر: ${w.rainChance}% · 🌬️ الرياح: ${w.wind} km/h\n${cityUrl(w.id)}`;
-  return `🌤️ Météo ${nameOf(w)} aujourd'hui : ${w.temp}° (${condTxt(w)})\nMax ${hi}° · Min ${lo}°\n☔ Pluie : ${w.rainChance}% · 🌬️ Vent : ${w.wind} km/h\n${cityUrl(w.id)}`;
+  const hi = fmtT(w.daily[0]?.high), lo = fmtT(w.daily[0]?.low);
+  if(lang==="ar") return `🌤️ طقس ${nameOf(w)} اليوم: ${fmtT(w.temp)} (${condTxt(w)})\nالعظمى ${hi} · الصغرى ${lo}\n☔ المطر: ${fmt(w.rainChance,"%")} · 🌬️ الرياح: ${fmt(w.wind," km/h")}\n${cityUrl(w.id)}`;
+  return `🌤️ Météo ${nameOf(w)} aujourd'hui : ${fmtT(w.temp)} (${condTxt(w)})\nMax ${hi} · Min ${lo}\n☔ Pluie : ${fmt(w.rainChance,"%")} · 🌬️ Vent : ${fmt(w.wind," km/h")}\n${cityUrl(w.id)}`;
 }
 function waShareUrl(w){ return "https://wa.me/?text=" + encodeURIComponent(shareText(w)); }
 function shareRow(w){
@@ -399,25 +407,25 @@ function isWindy(w){ return (w.wind||0)>=25 || (w.gust||0)>=45; }
 function dailySummary(){
   const vals = Object.values(data).filter(w=>w && w.live && !w.unavailable);
   if(!vals.length) return null;
-  const avg = Math.round(vals.reduce((a,w)=>a+w.temp,0)/vals.length);
-  const hot = vals.slice().sort((a,b)=>b.temp-a.temp)[0];
-  const cold = vals.slice().sort((a,b)=>a.temp-b.temp)[0];
-  const wet = vals.slice().sort((a,b)=>b.rainChance-a.rainChance)[0];
-  const windy = vals.slice().sort((a,b)=>(b.gust||b.wind)-(a.gust||a.wind))[0];
+  const _temps=vals.map(w=>w.temp).filter(isNum); const avg = _temps.length ? Math.round(_temps.reduce((a,b)=>a+b,0)/_temps.length) : null;
+  const hot = vals.slice().sort((a,b)=>(b.temp??-Infinity)-(a.temp??-Infinity))[0];
+  const cold = vals.slice().sort((a,b)=>(a.temp??Infinity)-(b.temp??Infinity))[0];
+  const wet = vals.slice().sort((a,b)=>(b.rainChance??-1)-(a.rainChance??-1))[0];
+  const windy = vals.slice().sort((a,b)=>((b.gust??b.wind??-1)-(a.gust??a.wind??-1)))[0];
   const fogCities = vals.filter(isFoggy);
   const windyCities = vals.filter(isWindy);
-  const maxHigh = Math.max(...vals.map(w=>w.daily[0]?.high ?? w.temp));
-  const minLow = Math.min(...vals.map(w=>w.daily[0]?.low ?? w.temp));
+  const _highs=vals.map(w=>w.daily[0]?.high).filter(isNum); const maxHigh = _highs.length ? Math.max(..._highs) : null;
+  const _lows=vals.map(w=>w.daily[0]?.low).filter(isNum); const minLow = _lows.length ? Math.min(..._lows) : null;
   const rainPartAr = wet.rainChance>=50 ? `\u0623\u0645\u0637\u0627\u0631 \u0645\u0646\u062a\u0638\u0631\u0629 \u0641\u064a ${wet.nameAr} (${wet.rainChance}%)` : wet.rainChance>=30 ? `\u0623\u0645\u0637\u0627\u0631 \u062e\u0641\u064a\u0641\u0629 \u0645\u062d\u062a\u0645\u0644\u0629 \u0641\u064a ${wet.nameAr} (${wet.rainChance}%)` : `\u0627\u0644\u0633\u0645\u0627\u0621 \u063a\u0627\u0644\u0628\u0627\u064b \u0635\u0627\u0641\u064a\u0629 \u0648\u0645\u0633\u062a\u0642\u0631\u0629`;
-  const windPartAr = windy.wind>=30||windy.gust>=55 ? `\u0631\u064a\u0627\u062d \u0642\u0648\u064a\u0629 \u0641\u064a ${windy.nameAr} (${windy.wind} km/h \u060c \u0647\u0628\u0627\u062a ${windy.gust} km/h)` : `\u0631\u064a\u0627\u062d \u062e\u0641\u064a\u0641\u0629 \u0625\u0644\u0649 \u0645\u0639\u062a\u062f\u0644\u0629 \u0639\u0645\u0648\u0645\u0627\u064b`;
+  const windPartAr = windy.wind>=30||windy.gust>=55 ? `\u0631\u064a\u0627\u062d \u0642\u0648\u064a\u0629 \u0641\u064a ${windy.nameAr} (${fmt(windy.wind," km/h")} \u060c \u0647\u0628\u0627\u062a ${fmt(windy.gust," km/h")})` : `\u0631\u064a\u0627\u062d \u062e\u0641\u064a\u0641\u0629 \u0625\u0644\u0649 \u0645\u0639\u062a\u062f\u0644\u0629 \u0639\u0645\u0648\u0645\u0627\u064b`;
   const fogPartAr = fogCities.length ? `\u0636\u0628\u0627\u0628 \u0645\u062d\u0644\u064a \u0641\u064a ${fogCities.map(w=>w.nameAr).join("\u060c ")}` : `\u0627\u0644\u0631\u0624\u064a\u0629 \u062c\u064a\u062f\u0629 \u0639\u0645\u0648\u0645\u0627\u064b`;
   const rainPartFr = wet.rainChance>=50 ? `pluies prevues a ${wet.nameFr} (${wet.rainChance}%)` : wet.rainChance>=30 ? `pluies legeres possibles a ${wet.nameFr} (${wet.rainChance}%)` : `ciel generalement degage et stable`;
-  const windPartFr = windy.wind>=30||windy.gust>=55 ? `vent fort a ${windy.nameFr} (${windy.wind} km/h, rafales ${windy.gust} km/h)` : `vent leger a modere dans l'ensemble`;
+  const windPartFr = windy.wind>=30||windy.gust>=55 ? `vent fort a ${windy.nameFr} (${fmt(windy.wind," km/h")}, rafales ${fmt(windy.gust," km/h")})` : `vent leger a modere dans l'ensemble`;
   const fogPartFr = fogCities.length ? `brouillard local a ${fogCities.map(w=>w.nameFr).join(", ")}` : `visibilite bonne dans l'ensemble`;
   return {
     avg, hot, cold, wet, windy, fogCities, windyCities,
-    bodyAr: `\u0645\u062a\u0648\u0633\u0637 \u0627\u0644\u062d\u0631\u0627\u0631\u0629 ${avg}\u00b0\u061b \u0627\u0644\u0639\u0638\u0645\u0649 ${maxHigh}\u00b0 \u0641\u064a ${hot.nameAr} \u0648\u0627\u0644\u0635\u063a\u0631\u0649 ${minLow}\u00b0 \u0641\u064a ${cold.nameAr}. ${rainPartAr}. ${windPartAr}. ${fogPartAr}.`,
-    bodyFr: `Temperature moyenne ${avg}\u00b0 ; max ${maxHigh}\u00b0 a ${hot.nameFr} et min ${minLow}\u00b0 a ${cold.nameFr}. ${rainPartFr}. ${windPartFr}. ${fogPartFr}.`
+    bodyAr: `\u0645\u062a\u0648\u0633\u0637 \u0627\u0644\u062d\u0631\u0627\u0631\u0629 ${fmtT(avg)}\u061b \u0627\u0644\u0639\u0638\u0645\u0649 ${fmtT(maxHigh)} \u0641\u064a ${hot.nameAr} \u0648\u0627\u0644\u0635\u063a\u0631\u0649 ${fmtT(minLow)} \u0641\u064a ${cold.nameAr}. ${rainPartAr}. ${windPartAr}. ${fogPartAr}.`,
+    bodyFr: `Temperature moyenne ${fmtT(avg)} ; max ${fmtT(maxHigh)} a ${hot.nameFr} et min ${fmtT(minLow)} a ${cold.nameFr}. ${rainPartFr}. ${windPartFr}. ${fogPartFr}.`
   };
 }
 function loadingHTML(){
@@ -530,8 +538,8 @@ function renderHome(app){
   const liveVals = vals.filter(w=>w && w.live && !w.unavailable);
   const failedList = vals.filter(w=>w && w.unavailable);
   const live = liveVals.length>0;
-  const hot = liveVals.slice().sort((a,b)=>b.temp-a.temp)[0];
-  const wet = liveVals.slice().sort((a,b)=>b.rainChance-a.rainChance)[0];
+  const hot = liveVals.slice().sort((a,b)=>(b.temp??-Infinity)-(a.temp??-Infinity))[0];
+  const wet = liveVals.slice().sort((a,b)=>(b.rainChance??-1)-(a.rainChance??-1))[0];
   setSEO(t("طقسنا المغرب — الطقس اليوم في المدن المغربية | Meteo Maroc","Meteo Maroc — Météo aujourd'hui"), t("طقس المغرب اليوم بالتفصيل: الدار البيضاء، الرباط، مراكش…","Météo du Maroc aujourd'hui en détail."));
   app.innerHTML = `
   ${live && !failedList.length?`<div class="okbox">${t("بيانات حقيقية","Données réelles")} <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> · ${esc(lastUpdated)} · Africa/Casablanca</div>`:live?`<div class="err">${t("بيانات حقيقية جزئيًا — غير متاحة حاليًا: ","Données partielles — indisponibles : ")}${esc(failedList.map(w=>nameOf(w)).join("، "))} · ${esc(lastUpdated)}</div>`:`<div class="err">${t("تعذر جلب البيانات الحقيقية — جميع المدن غير متاحة حاليًا. البيانات التجريبية غير معروضة. حاول تحديث.","Echec de récupération des données réelles — toutes les villes sont indisponibles. Aucune donnée de démo affichée. Réessayez.")} · ${esc(lastUpdated)}</div>`}
@@ -541,22 +549,22 @@ function renderHome(app){
     <p>${t("ابحث عن مدينتك: اليوم وغدا، المطر والشمس، الحرارة والرياح والرطوبة","Cherchez votre ville : aujourd'hui, demain, pluie, soleil, vent et humidité")}</p>
     <div class="search"><input id="q" value="${esc(query)}" placeholder="${t("ابحث: الدار البيضاء، طنجة، مراكش...","Casablanca, Tanger, Marrakech...")}" aria-label="Search"><button id="go">${t("ابحث","Chercher")}</button></div>
     <div class="stats">
-      <div><small>${t("الأحر","Le plus chaud")}</small><strong>${hot?esc(nameOf(hot))+" "+hot.temp+"°":"—"}</strong></div>
-      <div><small>${t("أكثر مطر","Pluie")}</small><strong>${wet?esc(nameOf(wet))+" "+wet.rainChance+"%":"—"}</strong></div>
-      <div><small>${t("الرياح","Vent")}</small><strong>${liveVals.length?Math.max(...liveVals.map(w=>w.wind))+" km/h":"—"}</strong></div>
+      <div><small>${t("الأحر","Le plus chaud")}</small><strong>${hot?esc(nameOf(hot))+" "+fmtT(hot.temp):"—"}</strong></div>
+      <div><small>${t("أكثر مطر","Pluie")}</small><strong>${wet?esc(nameOf(wet))+" "+fmt(wet.rainChance,"%"):"—"}</strong></div>
+      <div><small>${t("الرياح","Vent")}</small><strong>${(()=>{const _ws=liveVals.map(w=>w.wind).filter(isNum); return _ws.length?fmt(Math.max(..._ws)," km/h"):"—";})()}</strong></div>
     </div>
   </section>
   ${(()=>{const ds=dailySummary(); if(!ds) return `<section class="daily"><h2>${t("تقرير اليوم","Rapport du jour")}</h2><p class="mut">${t(loading?"جاري تحميل البيانات...":"التقرير اليومي غير متاح حاليًا لتعذر جلب البيانات الحقيقية.",loading?"Chargement...":"Rapport du jour indisponible : données réelles introuvables.")}</p></section>`;
     const fogBadge = ds.fogCities.length ? `<span class="alert alertWarn">\u26a0\ufe0f ${t("ضباب","Brouillard")} : ${esc(ds.fogCities.map(w=>nameOf(w)).join("، "))}</span>` : "";
-    const windBadge = ds.windyCities.length ? `<span class="alert alertWarn">\u26a0\ufe0f ${t("رياح قوية","Vent fort")} : ${esc(ds.windyCities.map(w=>nameOf(w)+" "+w.wind+" km/h").join("، "))}</span>` : "";
+    const windBadge = ds.windyCities.length ? `<span class="alert alertWarn">\u26a0\ufe0f ${t("رياح قوية","Vent fort")} : ${esc(ds.windyCities.map(w=>nameOf(w)+" "+fmt(w.wind," km/h")+"").join("، "))}</span>` : "";
     const okBadge = (!ds.fogCities.length && !ds.windyCities.length) ? `<span class="alert alertOk">\u2705 ${t("لا تنبيهات ضباب أو رياح قوية حالياً","Pas d'alerte brouillard ou vent fort")}</span>` : "";
     return `<section class="daily"><h2>${t("تقرير اليوم — تلقائي من Open-Meteo","Rapport du jour — auto Open-Meteo")}</h2>
     <p>${esc(lang==="ar"?ds.bodyAr:ds.bodyFr)}</p>
     <div class="dailyGrid">
-      <div><small>${t("متوسط الحرارة","Temp. moyenne")}</small><strong>${ds.avg}°</strong></div>
-      <div><small>${t("الأحر","Le plus chaud")}</small><strong>${esc(nameOf(ds.hot))} ${ds.hot.temp}°</strong></div>
-      <div><small>${t("الأبرد","Le plus froid")}</small><strong>${esc(nameOf(ds.cold))} ${ds.cold.temp}°</strong></div>
-      <div><small>${t("المطر / الرياح","Pluie / Vent")}</small><strong>${ds.wet.rainChance}% / ${ds.windy.wind} km/h</strong></div>
+      <div><small>${t("متوسط الحرارة","Temp. moyenne")}</small><strong>${fmtT(ds.avg)}</strong></div>
+      <div><small>${t("الأحر","Le plus chaud")}</small><strong>${esc(nameOf(ds.hot))} ${fmtT(ds.hot.temp)}</strong></div>
+      <div><small>${t("الأبرد","Le plus froid")}</small><strong>${esc(nameOf(ds.cold))} ${fmtT(ds.cold.temp)}</strong></div>
+      <div><small>${t("المطر / الرياح","Pluie / Vent")}</small><strong>${fmt(ds.wet.rainChance,"%")} / ${fmt(ds.windy.wind," km/h")}</strong></div>
     </div>
     <div class="alerts">${fogBadge}${windBadge}${okBadge}</div>
     </section>`;})()}
@@ -566,10 +574,10 @@ function renderHome(app){
   <section><h2>${t("المدن الرئيسية — تفاصيل اليوم","Villes principales")}</h2><div class="grid">
     ${list.map(w=> w.unavailable ? `<div class="card"><div class="card-main"><div class="r"><div><strong>${esc(nameOf(w))}</strong><small>${esc(regionOf(w))}</small></div><span style="font-size:34px">❓</span></div><div class="big">${t("غير متاحة","Indisponible")}</div><p>${t("تعذر جلب بيانات هذه المدينة من Open-Meteo حاليًا. لا تُعرض بيانات تجريبية مكانها — حاول التحديث لاحقًا.","Données de cette ville indisponibles depuis Open-Meteo. Aucune donnée de démo à la place — réessayez plus tard.")}</p></div></div>` : `<div class="card"><a class="card-main" href="ville/${w.id}">
       <div class="r"><div><strong>${esc(nameOf(w))}</strong><small>${esc(regionOf(w))}${w.live?" · LIVE":""}</small></div><span style="font-size:34px">${w.e}</span></div>
-      <div class="big">${w.temp}° <span class="feels">${t("محسوس","Ressenti")} ${w.feels}°</span></div>
-      <div><strong>${esc(condTxt(w))}</strong> · ${w.daily[0]?.high??"—"}° / ${w.daily[0]?.low??"—"}°</div>
-      <div class="meta"><span>💧 ${w.humidity}%</span><span>🌬️ ${w.wind} km/h</span><span>☔ ${w.rainChance}%</span><span>☀️ UV ${w.um}</span></div>
-      <div class="mini">${w.hourly.slice(0,6).map(h=>`<span>${esc(h.time)} ${h.temp}°</span>`).join("")}</div>
+      <div class="big">${fmtT(w.temp)} <span class="feels">${t("محسوس","Ressenti")} ${fmtT(w.feels)}</span></div>
+      <div><strong>${esc(condTxt(w))}</strong> · ${fmtT(w.daily[0]?.high)} / ${fmtT(w.daily[0]?.low)}</div>
+      <div class="meta"><span>💧 ${fmt(w.humidity,"%")}</span><span>🌬️ ${fmt(w.wind," km/h")}</span><span>☔ ${fmt(w.rainChance,"%")}</span><span>☀️ UV ${fmt(w.um)}</span></div>
+      <div class="mini">${w.hourly.slice(0,6).map(h=>`<span>${esc(h.time)} ${fmtT(h.temp)}</span>`).join("")}</div>
       <span class="more">${t("دخل للتفاصيل →","Détails →")}</span></a>${shareRow(w)}</div>`).join("")}
   </div></section>
     <section id="map" class="wx-map-section" aria-label="Weather map">
@@ -593,7 +601,7 @@ function renderHome(app){
   </section>
     <div class="ad wide">${t("مساحة اعلانية 728×90 — AdMob","Publicité 728×90 — AdMob")}</div>
   <section class="tbl"><h2 style="padding:16px 16px 0">${t("مقارنة سريعة","Comparaison rapide")}</h2><table><thead><tr><th>${t("المدينة","Ville")}</th><th>${t("الحرارة","Temp")}</th><th>${t("العظمى/الصغرى","Max/Min")}</th><th>${t("المطر","Pluie")}</th><th>${t("الرياح","Vent")}</th></tr></thead><tbody>
-    ${CITIES.map(c=>{const w=data[c.id]; if(!w) return ""; if(w.unavailable) return `<tr><td><a href="ville/${w.id}">${esc(nameOf(w))}</a></td><td colspan="4">${t("غير متاحة حاليًا — تعذر الجلب","Indisponible — échec de récupération")}</td></tr>`; return `<tr><td><a href="ville/${w.id}">${esc(nameOf(w))}</a></td><td><strong>${w.temp}°</strong></td><td>${w.daily[0]?.high}°/${w.daily[0]?.low}°</td><td>${w.rainChance}%</td><td>${w.wind} km/h</td></tr>`;}).join("")}
+    ${CITIES.map(c=>{const w=data[c.id]; if(!w) return ""; if(w.unavailable) return `<tr><td><a href="ville/${w.id}">${esc(nameOf(w))}</a></td><td colspan="4">${t("غير متاحة حاليًا — تعذر الجلب","Indisponible — échec de récupération")}</td></tr>`; return `<tr><td><a href="ville/${w.id}">${esc(nameOf(w))}</a></td><td><strong>${fmtT(w.temp)}</strong></td><td>${fmtT(w.daily[0]?.high)}/${fmtT(w.daily[0]?.low)}</td><td>${fmt(w.rainChance,"%")}</td><td>${fmt(w.wind," km/h")}</td></tr>`;}).join("")}
   </tbody></table></section>
   <section><h2>FAQ</h2>
     <details open><summary>${t("واش البيانات حقيقية؟","Données réelles ?")}</summary><p>${live?t("أه، من Open-Meteo مباشرة للمدن المتاحة فقط؛ المدن غير المتاحة معلّمة بوضوح وبلا بيانات تجريبية. زر التحديث يعاود الجلب.","Oui, depuis Open-Meteo en direct pour les villes disponibles uniquement ; les villes indisponibles sont clairement marquées, sans données de démo. Le bouton actualiser relance la récupération."):t("دابا تعذر الجلب، والمدن معلّمة غير متاحة بلا أي بيانات تجريبية. حاول التحديث.","Récupération impossible pour le moment ; les villes sont marquées indisponibles, sans aucune donnée de démo. Réessayez.")}</p></details>
@@ -616,45 +624,46 @@ function renderCity(app,w){
     <p><a href="ville/${w.id}">${t("الصفحة الثابتة","Page statique")}</a></p></section>`;
     return;
   }
-  setSEO(t("طقس "+w.nameAr+" اليوم | Meteo "+w.nameFr,"Météo "+w.nameFr+" aujourd'hui"), t(`طقس ${w.nameAr} اليوم: ${w.temp}°، ${w.conditionAr}، مطر ${w.rainChance}%، رياح ${w.wind} km/h.`,`Météo ${w.nameFr}: ${w.temp}°, ${w.conditionFr}, pluie ${w.rainChance}%.`));
+  setSEO(t("طقس "+w.nameAr+" اليوم | Meteo "+w.nameFr,"Météo "+w.nameFr+" aujourd'hui"), t(`طقس ${w.nameAr} اليوم: ${fmtT(w.temp)}، ${w.conditionAr}، مطر ${fmt(w.rainChance,"%")}، رياح ${fmt(w.wind," km/h")}.`,`Météo ${w.nameFr}: ${fmtT(w.temp)}, ${w.conditionFr}, pluie ${fmt(w.rainChance,"%")}.`));
   setJSONLD(w);
   const others = CITIES.filter(c=>c.id!==w.id).map(c=>data[c.id]).filter(o=>o && !o.unavailable).map(c=>({c,d:Math.hypot(c.lat-w.lat,c.lon-w.lon)})).sort((a,b)=>a.d-b.d).slice(0,4);
-  const maxT=Math.max(...w.hourly.map(h=>h.temp)), minT=Math.min(...w.hourly.map(h=>h.temp)), rng=Math.max(1,maxT-minT);
-  const pts=w.hourly.map((h,i)=>`${(i/Math.max(1,w.hourly.length-1))*100},${100-((h.temp-minT)/rng)*78-10}`).join(" ");
-  const alerts=[]; if(w.rainChance>=40) alerts.push(t("تنبيه مطر "+w.rainChance+"%","Alerte pluie "+w.rainChance+"%")); if(w.wind>=18) alerts.push(t("تنبيه رياح "+w.wind+" km/h","Alerte vent "+w.wind)); if(w.um>=6) alerts.push(t("UV مرتفع "+w.um,"UV élevé "+w.um)); if(isFoggy(w)) alerts.push(t("تنبيه ضباب — الرؤية "+w.visibility+" km","Alerte brouillard — visibilite "+w.visibility+" km"));
-  const dH=Math.floor(w.daylight/60), dM=w.daylight%60;
+  const hTemps=w.hourly.map(h=>h.temp).filter(isNum); const maxT=hTemps.length?Math.max(...hTemps):null, minT=hTemps.length?Math.min(...hTemps):null, rng=Math.max(1,(maxT??0)-(minT??0));
+  const pts=w.hourly.map((h,i)=>isNum(h.temp)?`${(i/Math.max(1,w.hourly.length-1))*100},${100-((h.temp-minT)/rng)*78-10}`:null).filter(Boolean).join(" ");
+  const alerts=[]; if(w.rainChance>=40) alerts.push(t("تنبيه مطر "+w.rainChance+"%","Alerte pluie "+w.rainChance+"%")); if(w.wind>=18) alerts.push(t("تنبيه رياح "+fmt(w.wind," km/h")+"","Alerte vent "+w.wind)); if(w.um>=6) alerts.push(t("UV مرتفع "+w.um,"UV élevé "+w.um)); if(isFoggy(w)) alerts.push(t("تنبيه ضباب — الرؤية "+fmt(w.visibility," km")+"","Alerte brouillard — visibilite "+fmt(w.visibility," km")+""));
+  const daylightTxt=isNum(w.daylight)?Math.floor(w.daylight/60)+"h"+(w.daylight%60)+"m":"—";
   app.innerHTML = `
   <a class="back" href="#/">← ${t("رجوع للمدن","Toutes les villes")}</a>
   <section class="heroCity">
     <h1>${t("طقس "+w.nameAr+" اليوم","Météo "+w.nameFr+" aujourd'hui")}</h1>
     <p class="mut">${esc(regionOf(w))} · ${esc(lastUpdated)} · ${t("بيانات حقيقية","Données réelles")} <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a></p>
+    <p class="mut">${t("النموذج","Modèle")} : ${w.modelName?esc(w.modelName):t("غير متاح في رد Open-Meteo","Non disponible dans la réponse Open-Meteo")} · ${t("وقت بيانات الحالي","Heure des données actuelles")} : ${esc(w.currentTime||"—")} ${esc(w.timezoneName||"")} · ${t("آخر جلب","Dernier chargement")} : ${esc(lastUpdated)}</p>
     ${alerts.length?`<div class="alerts">${alerts.map(a=>`<span class="alert">⚠️ ${esc(a)}</span>`).join("")}</div>`:""}
     ${shareRow(w)}
-    <div class="nowRow"><div><div class="huge">${w.temp}°</div><p><strong>${esc(condTxt(w))}</strong> · ${t("محسوس","Ressenti")} ${w.feels}°</p><p class="mut">${t("العظمى","Max")} ${w.daily[0]?.high}° / ${t("الصغرى","Min")} ${w.daily[0]?.low}°</p></div>
+    <div class="nowRow"><div><div class="huge">${fmtT(w.temp)}</div><p><strong>${esc(condTxt(w))}</strong> · ${t("محسوس","Ressenti")} ${fmtT(w.feels)}</p><p class="mut">${t("العظمى","Max")} ${fmtT(w.daily[0]?.high)} / ${t("الصغرى","Min")} ${fmtT(w.daily[0]?.low)}</p></div>
     <div style="font-size:88px">${w.e}</div>
-    <div class="facts"><span>💧 ${t("الرطوبة","Humidité")} ${w.humidity}%</span><span>🌬️ ${t("الرياح","Vent")} ${w.wind} km/h ${lang==="ar"?w.windDirAr:w.windDirFr}</span><span>☔ ${t("المطر","Pluie")} ${w.rainChance}%</span><span>☀️ UV ${w.um} — ${uvWord(w.um)}</span><span>🌅 ${w.sunrise} — 🌇 ${w.sunset}</span><span>⏱️ ${t("مدة النهار","Durée")} ${dH}h${dM}m</span></div></div>
+    <div class="facts"><span>💧 ${t("الرطوبة","Humidité")} ${fmt(w.humidity,"%")}</span><span>🌬️ ${t("الرياح","Vent")} ${fmt(w.wind," km/h")} ${lang==="ar"?w.windDirAr:w.windDirFr}</span><span>☔ ${t("المطر","Pluie")} ${fmt(w.rainChance,"%")}</span><span>☀️ UV ${fmt(w.um)} — ${isNum(w.um)?uvWord(w.um):"—"}</span><span>🌅 ${w.sunrise} — 🌇 ${w.sunset}</span><span>⏱️ ${t("مدة النهار","Durée")} ${daylightTxt}</span></div></div>
   </section>
-  <section class="wear"><h2>${t("شنو تلبس اليوم؟","Que porter aujourd'hui ?")}</h2><p>${esc(advice(w))}</p><p><strong>${t("المظلة:","Parapluie:")}</strong> ${w.rainChance>=40?t("نعم ✅","Oui ✅"):t("لا ❌","Non ❌")} · <strong>${t("النظارات:","Lunettes:")}</strong> ${w.um>=4?t("مفيدة","Utiles"):t("اختيارية","Optionnel")}</p></section>
+  <section class="wear"><h2>${t("شنو تلبس اليوم؟","Que porter aujourd'hui ?")}</h2><p>${esc(advice(w))}</p><p><strong>${t("المظلة:","Parapluie:")}</strong> ${isNum(w.rainChance)?(w.rainChance>=40?t("نعم ✅","Oui ✅"):t("لا ❌","Non ❌")):"—"} · <strong>${t("النظارات:","Lunettes:")}</strong> ${isNum(w.um)?(w.um>=4?t("مفيدة","Utiles"):t("اختيارية","Optionnel")):"—"}</p></section>
   <section><h2>${t("تفاصيل كاملة","Détails complets")}</h2><div class="metrics">
-    <div class="metric"><small>${t("الضغط","Pression")}</small><strong>${w.pressure} hPa</strong></div>
-    <div class="metric"><small>${t("الرؤية","Visibilité")}</small><strong>${w.visibility} km</strong></div>
-    <div class="metric"><small>${t("الغيوم","Nuages")}</small><strong>${w.cloudCover}%</strong><div class="bar"><i style="width:${w.cloudCover}%"></i></div></div>
-    <div class="metric"><small>UV</small><strong>${w.um} / 11</strong><div class="bar uv"><i style="width:${w.um/11*100}%"></i></div></div>
-    <div class="metric"><small>${t("الرياح","Vent")}</small><strong>${w.wind} km/h</strong><span>${lang==="ar"?w.windDirAr:w.windDirFr} · ${t("هبات","Rafales")} ${w.gust} km/h</span></div>
-    <div class="metric"><small>${t("المطر","Pluie")}</small><strong>${w.precipMm} mm</strong><span>${w.rainChance}%</span></div>
-    <div class="metric"><small>${t("نقطة الندى","Rosée")}</small><strong>${w.dewPoint}°</strong></div>
+    <div class="metric"><small>${t("الضغط","Pression")}</small><strong>${fmt(w.pressure," hPa")}</strong></div>
+    <div class="metric"><small>${t("الرؤية","Visibilité")}</small><strong>${fmt(w.visibility," km")}</strong></div>
+    <div class="metric"><small>${t("الغيوم","Nuages")}</small><strong>${fmt(w.cloudCover,"%")}</strong><div class="bar"><i style="width:${isNum(w.cloudCover)?w.cloudCover:0}%"></i></div></div>
+    <div class="metric"><small>UV</small><strong>${fmt(w.um)} / 11</strong><div class="bar uv"><i style="width:${isNum(w.um)?w.um/11*100:0}%"></i></div></div>
+    <div class="metric"><small>${t("الرياح","Vent")}</small><strong>${fmt(w.wind," km/h")}</strong><span>${lang==="ar"?w.windDirAr:w.windDirFr} · ${t("هبات","Rafales")} ${fmt(w.gust," km/h")}</span></div>
+    <div class="metric"><small>${t("المطر","Pluie")}</small><strong>${fmt(w.precipMm," mm")}</strong><span>${fmt(w.rainChance,"%")}</span></div>
+    <div class="metric"><small>${t("نقطة الندى (تقدير)","Point de rosée (estimé)")}</small><strong>${fmtT(w.dewPoint)}</strong></div>
     <div class="metric"><small>${t("جودة الهواء","Air")}</small><strong>AQI —</strong><span>${t("غير متاح حاليًا (لا بيانات حقيقية)","Non disponible (aucune donnée réelle)")}</span></div>
     <div class="metric"><small>${t("القمر","Lune")}</small><strong>🌙</strong><span>${t("هلال","Croissant")}</span></div>
   </div></section>
-  <section><h2>${t("مخطط 24 ساعة","Graphique 24h")}</h2><div class="chartBox"><svg class="chart" viewBox="0 0 100 100" preserveAspectRatio="none"><polyline fill="none" stroke="#0284c7" stroke-width="2" points="${pts}"></polyline></svg><div class="bars">${w.hourly.map(h=>`<i style="height:${Math.max(3,h.rain)}%"></i>`).join("")}</div><p class="mut">${minT}° — ${maxT}°</p></div>
-  <div class="hrow">${w.hourly.map(h=>`<div class="hcell"><small>${esc(h.time)}</small><span style="font-size:22px">${h.e}</span><strong>${h.temp}°</strong><small>☔ ${h.rain}% · 🌬️ ${h.wind}</small></div>`).join("")}</div></section>
-  <section><h2>${t("توقعات 7 أيام","Prévisions 7 jours")}</h2>${w.daily.map(d=>`<div class="day"><div class="r"><span><strong>${esc(lang==="ar"?d.day:d.dayFr)}</strong> ${esc(lang==="ar"?d.condAr:d.condFr)}</span><span>${d.high}° / ${d.low}°</span></div><div class="s"><span>☔ ${d.rain}% · ${d.precipMm}mm</span><span>🌬️ ${d.wind} km/h</span><span>☀️ UV ${d.um}</span></div></div>`).join("")}</section>
+  <section><h2>${t("مخطط 48 ساعة","Graphique 48h")}</h2><div class="chartBox"><svg class="chart" viewBox="0 0 100 100" preserveAspectRatio="none"><polyline fill="none" stroke="#0284c7" stroke-width="2" points="${pts}"></polyline></svg><div class="bars">${w.hourly.map(h=>`<i style="height:${isNum(h.rain)?Math.max(3,h.rain):0}%"></i>`).join("")}</div><p class="mut">${fmtT(minT)} — ${fmtT(maxT)}</p></div>
+  <div class="hrow">${w.hourly.map(h=>`<div class="hcell"><small>${esc(h.time)}</small><span style="font-size:22px">${h.e}</span><strong>${fmtT(h.temp)}</strong><small>☔ ${fmt(h.rain,"%")} · 🌬️ ${fmt(h.wind," km/h")} · 💨 ${fmt(h.gust," km/h")}</small><small>${t("محسوس","Ressenti")} ${fmtT(h.feels)} · ${t("مطر","Pluie")} ${fmt(h.precipMm,"mm")} · ${t("رؤية","Visibilité")} ${fmt(h.visibility," km")}</small></div>`).join("")}</div></section>
+  <section><h2>${t("توقعات 14 يومًا","Prévisions 14 jours")}</h2>${w.daily.map(d=>`<div class="day"><div class="r"><span><strong>${esc(lang==="ar"?d.day:d.dayFr)}</strong> ${esc(lang==="ar"?d.condAr:d.condFr)}</span><span>${fmtT(d.high)} / ${fmtT(d.low)}</span></div><div class="s"><span>☔ ${fmt(d.rain,"%")} · ${fmt(d.precipMm,"mm")}</span><span>🌬️ ${fmt(d.wind," km/h")}</span><span>💨 ${t("هبات","Rafales")} ${fmt(d.gustMax," km/h")}</span><span>❄️ ${t("ثلج","Neige")} ${fmt(d.snowfall,"cm")}</span><span>☀️ UV ${fmt(d.um)}</span></div></div>`).join("")}</section>
   <div class="ad-banner-wrap"><div class="ad-banner-160x300" id="adsterra-banner-city" data-ad-placement="32639355" aria-label="Adsterra"></div></div>
-  <section><h2>${t("طقس "+w.nameAr+" اليوم وغدا","Météo "+w.nameFr)}</h2><p>${t(`طقس ${w.nameAr} اليوم: ${w.temp}° مع ${w.conditionAr}، الرطوبة ${w.humidity}%، الرياح ${w.wind} km/h، الشروق ${w.sunrise} والغروب ${w.sunset}.`,`Météo ${w.nameFr} aujourd'hui: ${w.temp}°, ${w.conditionFr}, humidité ${w.humidity}%, vent ${w.wind} km/h, lever ${w.sunrise}, coucher ${w.sunset}.`)}</p></section>
-  <section class="tbl"><h2 style="padding:16px 16px 0">${t("مدن قريبة","Villes proches")}</h2><table><thead><tr><th>${t("المدينة","Ville")}</th><th>${t("الحرارة","Temp")}</th><th>${t("المطر","Pluie")}</th></tr></thead><tbody>${others.map(o=>`<tr><td><a href="ville/${o.c.id}">${esc(nameOf(o.c))}</a></td><td>${o.c.temp}°</td><td>${o.c.rainChance}%</td></tr>`).join("")}</tbody></table></section>
+  <section><h2>${t("طقس "+w.nameAr+" اليوم وغدا","Météo "+w.nameFr)}</h2><p>${t(`طقس ${w.nameAr} اليوم: ${fmtT(w.temp)} مع ${w.conditionAr}، الرطوبة ${fmt(w.humidity,"%")}، الرياح ${fmt(w.wind," km/h")}، الشروق ${w.sunrise} والغروب ${w.sunset}.`,`Météo ${w.nameFr} aujourd'hui: ${fmtT(w.temp)}, ${w.conditionFr}, humidité ${fmt(w.humidity,"%")}, vent ${fmt(w.wind," km/h")}, lever ${w.sunrise}, coucher ${w.sunset}.`)}</p></section>
+  <section class="tbl"><h2 style="padding:16px 16px 0">${t("مدن قريبة","Villes proches")}</h2><table><thead><tr><th>${t("المدينة","Ville")}</th><th>${t("الحرارة","Temp")}</th><th>${t("المطر","Pluie")}</th></tr></thead><tbody>${others.map(o=>`<tr><td><a href="ville/${o.c.id}">${esc(nameOf(o.c))}</a></td><td>${fmtT(o.c.temp)}</td><td>${fmt(o.c.rainChance,"%")}</td></tr>`).join("")}</tbody></table></section>
   <section><h2>FAQ</h2>
-    <details open><summary>${t("طقس اليوم؟","Météo aujourd'hui ?")}</summary><p>${w.temp}° ${esc(condTxt(w))}</p></details>
-    <details><summary>${t("واش غادي تمطر؟","Va-t-il pleuvoir ?")}</summary><p>${w.rainChance}%</p></details>
+    <details open><summary>${t("طقس اليوم؟","Météo aujourd'hui ?")}</summary><p>${fmtT(w.temp)} ${esc(condTxt(w))}</p></details>
+    <details><summary>${t("واش غادي تمطر؟","Va-t-il pleuvoir ?")}</summary><p>${fmt(w.rainChance,"%")}</p></details>
     <details><summary>${t("الشروق والغروب؟","Lever et coucher ?")}</summary><p>${w.sunrise} — ${w.sunset}</p></details>
   </section>
   <section><div class="filters">${CITIES.filter(c=>c.id!==w.id).map(c=>`<a class="chip" href="ville/${c.id}">${esc(nameOf(c))}</a>`).join("")}</div></section>`;
